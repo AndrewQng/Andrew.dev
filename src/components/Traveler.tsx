@@ -1,63 +1,80 @@
 interface TravelerProps {
   x: number;
+  jumpY: number;
   facing: 'left' | 'right';
   isWalking: boolean;
+  isAirborne: boolean;
   zoneLabel: string;
 }
 
 /**
- * The visitor-controlled pixel Traveler from Colosseus Online.
+ * Colosseus Online Traveler rendered at strict uniform 4x scale (1 art px = 4 CSS px).
+ * Both Player.png (16 PPU) and DiamondSword.png (16 PPU) share exact 4x pixel ratio!
  *
- * Player.png opaque pixel bounds inside each 64x64 cell:
- *   x = 25..37 (13px), y = 15..32 (18px), bottom transparent pad = 31px.
- * Rendered at crisp 4x integer scale -> hero is 52x72px inside a tightly
- * cropped 128x110px grounded rig so boots stand flush on the cobblestone road.
- *
- * Layering (back to front):
- *  z-index 0: Ground shadow (Shadow.png) directly beneath boots
- *  z-index 1: Diamond Sword (DiamondSword.png, 2x = 64x64) BEHIND hero body,
- *             resting diagonally over the hero's shoulder
- *  z-index 2: Cloaked Hero sprite (Player.png, cropped to opaque bounds)
+ * Layering:
+ *  - Ground shadow stays pinned to the floor and shrinks as jumpY rises.
+ *  - Diamond Sword (4x = 128x128) is layered BEHIND hero body (z-index 1 < 2)
+ *    so the greatsword blade rests cleanly over the shoulder.
  */
-export function Traveler({ x, facing, isWalking, zoneLabel }: TravelerProps) {
+export function Traveler({
+  x,
+  jumpY,
+  facing,
+  isWalking,
+  isAirborne,
+  zoneLabel,
+}: TravelerProps) {
+  const shadowScale = Math.max(0.42, 1 - jumpY / 240);
+  const shadowOpacity = Math.max(0.24, 0.65 - jumpY / 300);
+
   return (
     <div
       className={`traveler ${isWalking ? 'is-walking' : 'is-idle'} ${
-        facing === 'left' ? 'facing-left' : 'facing-right'
-      }`}
+        isAirborne ? 'is-airborne' : ''
+      } ${facing === 'left' ? 'facing-left' : 'facing-right'}`}
       style={{ left: `${x}px` }}
-      aria-label={`Andrew Traveler at ${zoneLabel}`}
+      aria-label={`Andrew at ${zoneLabel}`}
     >
-      <div className="traveler-nametag">ANDREW</div>
+      {/* Ground shadow stays on the grass floor while jumping */}
+      <img
+        src="./assets/colosseus/sprites/Shadow.png"
+        alt=""
+        className="traveler-shadow pixel-art"
+        style={{
+          transform: `translateX(-50%) scale(${shadowScale})`,
+          opacity: shadowOpacity,
+        }}
+        draggable={false}
+      />
 
-      <div className="traveler-rig">
-        {/* Ground contact shadow right beneath boots */}
-        <img
-          src="./assets/colosseus/sprites/Shadow.png"
-          alt=""
-          className="traveler-shadow pixel-art"
-          draggable={false}
-        />
+      {/* Airborne jumper wrapper */}
+      <div
+        className="traveler-air-wrap"
+        style={{ transform: `translate3d(0, ${-jumpY}px, 0)` }}
+      >
+        <div className="traveler-nametag">ANDREW</div>
 
-        {/* Diamond Sword layered BEHIND the hero body so it rests over the shoulder */}
-        <div className="traveler-sword-anchor" aria-hidden="true">
-          <img
-            src="./assets/colosseus/items/DiamondSword.png"
-            alt=""
-            className="traveler-diamond-sword pixel-art"
-            draggable={false}
-          />
-        </div>
+        <div className="traveler-rig">
+          {/* Diamond Sword at exact 4x pixel scale BEHIND hero body */}
+          <div className="traveler-sword-anchor" aria-hidden="true">
+            <img
+              src="./assets/colosseus/items/DiamondSword.png"
+              alt=""
+              className="traveler-diamond-sword pixel-art"
+              draggable={false}
+            />
+          </div>
 
-        {/* Hero body sprite clipped tightly to opaque pixels (z-index above sword) */}
-        <div className="traveler-body-clip">
-          <div
-            className={`traveler-body pixel-art ${
-              isWalking ? 'anim-player-walk' : 'anim-player-idle'
-            }`}
-            role="img"
-            aria-label="Colosseus Online Hero holding Diamond Sword over shoulder"
-          />
+          {/* Cloaked Hero sprite at exact 4x pixel scale (z-index above sword) */}
+          <div className="traveler-body-clip">
+            <div
+              className={`traveler-body pixel-art ${
+                isWalking || isAirborne ? 'anim-player-walk' : 'anim-player-idle'
+              }`}
+              role="img"
+              aria-label="Andrew Hero carrying Diamond Sword over shoulder"
+            />
+          </div>
         </div>
       </div>
     </div>

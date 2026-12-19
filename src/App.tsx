@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   TRAVELER_MAX_X,
   TRAVELER_MIN_X,
+  WORLD_TORCHES,
   WORLD_WIDTH,
   ZONES,
   type ZoneDef,
@@ -14,7 +15,22 @@ import { RpgHud } from './components/RpgHud';
 import './styles/colosseus.css';
 
 const WALK_SPEED = 490;
-const AUTO_WALK_SPEED = 720;
+const AUTO_WALK_SPEED = 740;
+const JUMP_VELOCITY = 590;
+const GRAVITY = 1720;
+const TORCH_IGNITE_DIST = 210;
+
+// Subtle Hollow Knight drifting atmospheric spores
+const ATMOSPHERE_MOTES = [
+  { id: 1, left: '8%', top: '24%', delay: '0s', dur: '9s', size: 4 },
+  { id: 2, left: '19%', top: '48%', delay: '1.8s', dur: '11s', size: 3 },
+  { id: 3, left: '31%', top: '30%', delay: '3.2s', dur: '8.5s', size: 4 },
+  { id: 4, left: '44%', top: '55%', delay: '0.7s', dur: '12s', size: 3 },
+  { id: 5, left: '57%', top: '26%', delay: '4.1s', dur: '10s', size: 4 },
+  { id: 6, left: '68%', top: '44%', delay: '2.4s', dur: '9.5s', size: 3 },
+  { id: 7, left: '81%', top: '32%', delay: '5.0s', dur: '11.5s', size: 4 },
+  { id: 8, left: '92%', top: '50%', delay: '1.1s', dur: '8.8s', size: 3 },
+];
 
 function resolveZone(x: number): ZoneDef {
   for (const zone of ZONES) {
@@ -24,7 +40,7 @@ function resolveZone(x: number): ZoneDef {
 }
 
 function getZoneParkX(zone: ZoneDef, vw: number): number {
-  const offsetScale = vw < 640 ? 0.68 : 1;
+  const offsetScale = vw < 640 ? 0.66 : 1;
   return Math.round(zone.centerX + zone.parkOffset * offsetScale);
 }
 
@@ -35,22 +51,26 @@ export function App() {
   const [travelerX, setTravelerX] = useState<number>(() =>
     getZoneParkX(ZONES[0], typeof window !== 'undefined' ? window.innerWidth : 1280)
   );
+  const [jumpY, setJumpY] = useState<number>(0);
   const [facing, setFacing] = useState<'left' | 'right'>('right');
   const [isWalking, setIsWalking] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(false);
+  // All torches start UNLIT (OFF) and ignite permanently as Traveler approaches
+  const [litTorches, setLitTorches] = useState<Set<number>>(() => new Set());
 
   const xRef = useRef<number>(travelerX);
+  const jumpYRef = useRef<number>(0);
+  const jumpVyRef = useRef<number>(0);
   const targetXRef = useRef<number | null>(null);
   const heldDirsRef = useRef<{ left: boolean; right: boolean }>({ left: false, right: false });
   const facingRef = useRef<'left' | 'right'>('right');
   const walkingRef = useRef<boolean>(false);
+  const litRef = useRef<Set<number>>(new Set());
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const worldViewportRef = useRef<HTMLDivElement | null>(null);
 
   const activeZone = useMemo(() => resolveZone(travelerX), [travelerX]);
 
-  // Smooth camera: biases gently toward the active Zone center when near its park spot
-  // so panels stay dead-center on BOTH 390px phones and 1920px ultrawide screens.
   const maxCameraX = Math.max(0, WORLD_WIDTH - viewportWidth);
   const distToZoneCenter = Math.abs(travelerX - activeZone.centerX);
   const focusX =
@@ -59,13 +79,20 @@ export function App() {
       : travelerX;
   const cameraX = Math.max(0, Math.min(maxCameraX, focusX - viewportWidth * 0.5));
 
+  const triggerJump = useCallback(() => {
+    if (jumpYRef.current <= 1 && jumpVyRef.current <= 0) {
+      jumpVyRef.current = JUMP_VELOCITY;
+      sfx.play('click', 120);
+    }
+  }, []);
+
   useEffect(() => {
     const onResize = () => setViewportWidth(window.innerWidth);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Keyboard controls: A/D, ArrowLeft/ArrowRight, 1-4 quick-jump
+  // Keyboard: A/D or Left/Right to walk, Space/W/ArrowUp to jump, 1-4 for Zones
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -75,6 +102,9 @@ export function App() {
       } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
         heldDirsRef.current.right = true;
         targetXRef.current = null;
+      } else if (e.key === ' ' || e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        triggerJump();
       } else if (e.key >= '1' && e.key <= '4') {
         const zone = ZONES[Number(e.key) - 1];
         if (zone) {
@@ -105,10 +135,9 @@ export function App() {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
     };
-  }, []);
+  }, [triggerJump]);
 
-  // Smart wheel handler: allows inner scrollable RPG panels to scroll vertically on short/mobile
-  // screens, while scrolling outside panels (or horizontally) walks the Traveler across the World Strip.
+  // Smart wheel handler
   useEffect(() => {
     const el = worldViewportRef.current;
     if (!el) return;
@@ -119,7 +148,7 @@ export function App() {
         const canScrollDown = panel.scrollTop + panel.clientHeight < panel.scrollHeight - 2;
         const canScrollUp = panel.scrollTop > 2;
         if ((e.deltaY > 0 && canScrollDown) || (e.deltaY < 0 && canScrollUp)) {
-          return; // Let panel scroll vertically naturally
+          return;
         }
       }
 
@@ -137,7 +166,7 @@ export function App() {
     return () => el.removeEventListener('wheel', onWheel);
   }, []);
 
-  // Main 60fps World Strip movement loop
+  // Main 60fps World Strip movement + jump gravity + proximity torch ignition loop
   useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
@@ -146,6 +175,7 @@ export function App() {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
+      // 1. Horizontal movement
       let dir = 0;
       let speed = WALK_SPEED;
 
@@ -159,7 +189,6 @@ export function App() {
           xRef.current = targetXRef.current;
           targetXRef.current = null;
           setTravelerX(xRef.current);
-          // Turn hero to face right toward the landmark when arriving at Forge/Quest/Campfire
           if (facingRef.current !== 'right') {
             facingRef.current = 'right';
             setFacing('right');
@@ -194,14 +223,42 @@ export function App() {
             walkingRef.current = true;
             setIsWalking(true);
           }
-          sfx.playFootstep();
+          if (jumpYRef.current <= 1) {
+            sfx.playFootstep();
+          }
         } else if (walkingRef.current) {
           walkingRef.current = false;
           setIsWalking(false);
         }
+
+        // Ignite unlit torches as Traveler walks close
+        let ignitedAny = false;
+        for (const torch of WORLD_TORCHES) {
+          if (!litRef.current.has(torch.id) && Math.abs(nextX - torch.x) <= TORCH_IGNITE_DIST) {
+            litRef.current.add(torch.id);
+            ignitedAny = true;
+          }
+        }
+        if (ignitedAny) {
+          sfx.play('notify', 180);
+          setLitTorches(new Set(litRef.current));
+        }
       } else if (walkingRef.current) {
         walkingRef.current = false;
         setIsWalking(false);
+      }
+
+      // 2. Vertical Jump Physics
+      if (jumpYRef.current > 0 || jumpVyRef.current > 0) {
+        jumpVyRef.current -= GRAVITY * dt;
+        let nextY = jumpYRef.current + jumpVyRef.current * dt;
+        if (nextY <= 0) {
+          nextY = 0;
+          jumpVyRef.current = 0;
+          sfx.playFootstep();
+        }
+        jumpYRef.current = nextY;
+        setJumpY(nextY);
       }
 
       rafId = window.requestAnimationFrame(tick);
@@ -218,14 +275,6 @@ export function App() {
     heldDirsRef.current.right = false;
     targetXRef.current = getZoneParkX(targetZone, window.innerWidth);
   }, []);
-
-  const handleStepZone = useCallback(
-    (delta: -1 | 1) => {
-      const idx = Math.max(0, Math.min(ZONES.length - 1, activeZone.index - 1 + delta));
-      handleJumpToZone(ZONES[idx].id);
-    },
-    [activeZone.index, handleJumpToZone]
-  );
 
   const handleMoveStart = useCallback((dir: -1 | 1) => {
     targetXRef.current = null;
@@ -261,11 +310,15 @@ export function App() {
       const dx = e.changedTouches[0].clientX - start.x;
       const dy = e.changedTouches[0].clientY - start.y;
       if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        const idx = Math.max(
+          0,
+          Math.min(ZONES.length - 1, activeZone.index - 1 + (dx < 0 ? 1 : -1))
+        );
         sfx.play('click');
-        handleStepZone(dx < 0 ? 1 : -1);
+        handleJumpToZone(ZONES[idx].id);
       }
     },
-    [handleStepZone]
+    [activeZone.index, handleJumpToZone]
   );
 
   const handleToggleMute = useCallback(() => {
@@ -280,32 +333,39 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* PARALLAX TWILIGHT MOUNTAIN DUSK SKY (CC0 OpenGameArt) */}
+      {/* HOLLOW KNIGHT-INSPIRED ATMOSPHERIC PARALLAX BACKGROUND */}
       <div className="parallax-sky" aria-hidden="true">
+        <div className="hk-moon-glow" />
         <div
-          className="parallax-layer layer-bg pixel-art"
-          style={{ backgroundPositionX: `${-cameraX * 0.06}px` }}
-        />
-        <div
-          className="parallax-layer layer-far pixel-art"
+          className="parallax-layer layer-hk-spires pixel-art"
           style={{ backgroundPositionX: `${-cameraX * 0.14}px` }}
         />
+        <div className="hk-mist-band mist-far" />
         <div
-          className="parallax-layer layer-mountains pixel-art"
-          style={{ backgroundPositionX: `${-cameraX * 0.25}px` }}
+          className="parallax-layer layer-hk-ruins pixel-art"
+          style={{ backgroundPositionX: `${-cameraX * 0.34}px` }}
         />
-        <div
-          className="parallax-layer layer-trees pixel-art"
-          style={{ backgroundPositionX: `${-cameraX * 0.4}px` }}
-        />
-        <div
-          className="parallax-layer layer-fg-trees pixel-art"
-          style={{ backgroundPositionX: `${-cameraX * 0.56}px` }}
-        />
+        <div className="hk-mist-band mist-near" />
+        <div className="hk-spores">
+          {ATMOSPHERE_MOTES.map((m) => (
+            <span
+              key={m.id}
+              className="hk-spore"
+              style={{
+                left: m.left,
+                top: m.top,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                animationDelay: m.delay,
+                animationDuration: m.dur,
+              }}
+            />
+          ))}
+        </div>
         <div className="sky-vignette" />
       </div>
 
-      {/* HORIZONTAL WORLD STRIP (6400px wide, camera-translated) */}
+      {/* HORIZONTAL WORLD STRIP */}
       <main
         className="world-strip"
         style={{
@@ -313,22 +373,28 @@ export function App() {
           transform: `translate3d(${-cameraX}px, 0, 0)`,
         }}
       >
+        {/* Tall Side-Scroller Pixel Grass & Ancient Stone Platform */}
         <div
           className="world-ground-lane"
           onClick={handleGroundClick}
-          title="Click anywhere on the road to walk there"
+          title="Click floor to walk"
         >
-          <div className="ground-grass-edge" />
-          <div className="ground-stone-path" />
-          <div className="ground-subsoil" />
+          <div className="ground-grass-tiles pixel-art" />
+          <div className="ground-deep-cavern" />
         </div>
 
-        <WorldZones activeZoneId={activeZone.id} onJumpToZone={handleJumpToZone} />
+        <WorldZones
+          travelerX={travelerX}
+          litTorches={litTorches}
+          onJumpToZone={handleJumpToZone}
+        />
 
         <Traveler
           x={travelerX}
+          jumpY={jumpY}
           facing={facing}
           isWalking={isWalking}
+          isAirborne={jumpY > 1}
           zoneLabel={activeZone.label}
         />
       </main>
@@ -341,7 +407,7 @@ export function App() {
         onJumpToZone={handleJumpToZone}
         onMoveStart={handleMoveStart}
         onMoveStop={handleMoveStop}
-        onStepZone={handleStepZone}
+        onJump={triggerJump}
       />
     </div>
   );

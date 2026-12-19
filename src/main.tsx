@@ -2,9 +2,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 
-// Resolve all public/ asset URLs dynamically from document.baseURI so they work identically
-// in Vite dev, Vite preview, GitHub Pages subpath (/Andrew.dev/), and custom domains — with
-// zero CSS bundler path duplication.
 function injectPublicAssetCssVars(): void {
   const base = document.baseURI;
   const assetUrl = (rel: string) => `url("${new URL(rel, base).href}")`;
@@ -18,21 +15,17 @@ function injectPublicAssetCssVars(): void {
     '--img-player': assetUrl('./assets/colosseus/sprites/Player.png'),
     '--img-npc1': assetUrl('./assets/colosseus/sprites/NPC1.png'),
     '--img-slimeking': assetUrl('./assets/colosseus/sprites/SlimeKing.png'),
-    '--img-anvil': assetUrl('./assets/colosseus/env/Anvil.png'),
     '--img-torch': assetUrl('./assets/colosseus/env/Torch.png'),
     '--img-campfire': assetUrl('./assets/cc0/campfire_16x16.png'),
-    '--img-parallax-bg': assetUrl('./assets/cc0/parallax-mountain-bg.png'),
-    '--img-parallax-far': assetUrl('./assets/cc0/parallax-mountain-montain-far.png'),
-    '--img-parallax-mountains': assetUrl('./assets/cc0/parallax-mountain-mountains.png'),
-    '--img-parallax-trees': assetUrl('./assets/cc0/parallax-mountain-trees.png'),
-    '--img-parallax-fg': assetUrl('./assets/cc0/parallax-mountain-foreground-trees.png'),
+    '--img-grass-floor': assetUrl('./assets/custom/grass-floor-tile.png'),
+    '--img-hk-spires': assetUrl('./assets/custom/hk-spires.png'),
+    '--img-hk-ruins': assetUrl('./assets/custom/hk-ruins.png'),
   };
 
   for (const [key, value] of Object.entries(vars)) {
     root.setProperty(key, value);
   }
 
-  // Load BoldPixels pixel-art font cleanly via FontFace API
   if (typeof FontFace !== 'undefined' && 'fonts' in document) {
     const fontHref = new URL('./assets/colosseus/fonts/boldpixels-origin.ttf', base).href;
     const face = new FontFace('BoldPixels', `url("${fontHref}") format("truetype")`);
@@ -42,7 +35,7 @@ function injectPublicAssetCssVars(): void {
         document.fonts.add(loaded);
       })
       .catch(() => {
-        // Fallback monospace if font load fails
+        // Fallback font
       });
   }
 }

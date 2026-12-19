@@ -5,19 +5,22 @@ export interface ZoneDef {
   index: number;
   label: string;
   shortLabel: string;
-  mobileLabel: string;
   centerX: number;
   parkOffset: number;
+  revealRadius: number;
   startX: number;
   endX: number;
   icon: string;
-  subtitle: string;
+}
+
+export interface TorchPoint {
+  id: number;
+  x: number;
 }
 
 export interface SkillSlot {
   id: string;
   name: string;
-  category: string;
   tier: 'DIAMOND' | 'GOLD' | 'IRON';
   level: number;
   icon: string;
@@ -28,15 +31,11 @@ export interface QuestProject {
   id: string;
   title: string;
   rank: 'FLAGSHIP' | 'SECONDARY' | 'GUILD';
-  rankBadge: string;
-  period: string;
-  tagline: string;
+  badge: string;
   description: string;
-  highlights: string[];
   tech: string[];
   repoUrl: string;
   icon: string;
-  bossPreview?: boolean;
 }
 
 export const WORLD_WIDTH = 6400;
@@ -47,145 +46,133 @@ export const ZONES: ZoneDef[] = [
   {
     id: 'spawn',
     index: 1,
-    label: 'Spawn Camp',
-    shortLabel: '1. Spawn',
-    mobileLabel: 'Spawn',
+    label: 'Spawn',
+    shortLabel: 'Spawn',
     centerX: 960,
     parkOffset: 0,
+    revealRadius: 340,
     startX: 0,
     endX: 1710,
     icon: './assets/colosseus/items/DiamondSword.png',
-    subtitle: 'Press Move Left / Right to explore',
   },
   {
     id: 'blacksmith',
     index: 2,
-    label: 'Blacksmith Forge',
-    shortLabel: '2. Forge',
-    mobileLabel: 'Forge',
+    label: 'Blacksmith',
+    shortLabel: 'Forge',
     centerX: 2460,
-    parkOffset: -95,
+    parkOffset: -105,
+    revealRadius: 340,
     startX: 1710,
     endX: 3210,
-    icon: './assets/colosseus/env/Anvil.png',
-    subtitle: 'Character Stats & Equipped Skills',
+    icon: './assets/custom/side-anvil.png',
   },
   {
     id: 'quests',
     index: 3,
     label: 'Quest Board',
-    shortLabel: '3. Quests',
-    mobileLabel: 'Quests',
+    shortLabel: 'Quests',
     centerX: 3960,
-    parkOffset: -105,
+    parkOffset: -120,
+    revealRadius: 340,
     startX: 3210,
     endX: 4710,
     icon: './assets/colosseus/items/GoldCoin.png',
-    subtitle: 'Colosseus Online, DynamicRust & Works',
   },
   {
     id: 'campfire',
     index: 4,
     label: 'Campfire',
-    shortLabel: '4. Campfire',
-    mobileLabel: 'Fire',
+    shortLabel: 'Campfire',
     centerX: 5460,
-    parkOffset: -85,
+    parkOffset: -95,
+    revealRadius: 340,
     startX: 4710,
     endX: WORLD_WIDTH,
     icon: './assets/colosseus/items/GreatPotion.png',
-    subtitle: 'Rest, Contact & Guild Links',
   },
+];
+
+// Torches start UNLIT (OFF) and ignite permanently as the Traveler walks near
+export const WORLD_TORCHES: TorchPoint[] = [
+  { id: 1, x: 760 },
+  { id: 2, x: 1220 },
+  { id: 3, x: 2150 },
+  { id: 4, x: 2820 },
+  { id: 5, x: 3680 },
+  { id: 6, x: 4240 },
+  { id: 7, x: 5160 },
 ];
 
 export const PROFILE = {
   handle: 'Andrew',
   fullName: 'Nguyen Manh Quyen',
   title: 'Backend, Systems & Game Developer',
-  guild: 'Hanoi University of Civil Engineering (HUCE)',
-  major: 'Information Technology / Software Engineering',
-  educationPeriod: '09/2023 - Present',
-  location: 'Hoang Mai, Hanoi, Vietnam',
+  guild: 'HUCE · Software Engineering (2023 - Now)',
+  location: 'Hanoi, Vietnam',
   level: 21,
   hp: 98,
-  mp: 92,
-  xp: 8600,
-  xpMax: 10000,
-  bio: 'Junior Software Engineering student building multiplayer pixel RPGs in Unity, ultra-low-overhead native Rust utilities, and scalable backend platforms with Spring Boot & .NET.',
-  pillars: [
-    'OOP & SOLID Principles',
-    'Clean Architecture & DDD',
-    'Modulith & MVC Systems',
-    'AI & Agent Skills Workflow',
-  ],
+  pillars: ['SOLID & OOP', 'Clean Arch / DDD', 'Modulith', 'AI & Agent Skills'],
   contact: {
     email: 'nguyenquyenforwork@gmail.com',
-    phone: '0962489069',
     github: 'https://github.com/AndrewQng',
     linkedin: 'https://www.linkedin.com/in/nguyenquyenwork/',
     cvUrl: './cv.pdf',
   },
   blacksmithLines: [
-    'Hammering clean architecture into every blade — check Andrew’s stats above!',
-    'That Diamond Sword on his shoulder? Forged in C#, Unity & late-night profiling.',
-    'Click any skill slot in the armory to inspect his core engineering stack.',
+    'Strike the anvil or inspect Andrew’s stats.',
+    'Diamond blade forged in Unity & C#.',
   ],
 };
 
 export const SKILL_SLOTS: SkillSlot[] = [
   {
     id: 'csharp-unity',
-    name: 'C# / .NET / Unity',
-    category: 'Game & Backend',
+    name: 'C# / Unity',
     tier: 'DIAMOND',
     level: 92,
     icon: './assets/colosseus/items/DiamondSword.png',
-    detail: '2D multiplayer RPG architecture, Unity C# gameplay systems, .NET web APIs & SOLID patterns.',
+    detail: '2D multiplayer RPG systems, Unity C#, .NET APIs & SOLID.',
   },
   {
     id: 'java-spring',
-    name: 'Java 17 / Spring Boot',
-    category: 'Backend Core',
+    name: 'Java / Spring',
     tier: 'DIAMOND',
     level: 89,
     icon: './assets/colosseus/items/IronSword.png',
-    detail: 'Monolith & Modulith backends with Spring Boot 3, JWT/OTP auth, OAuth2 social login & REST.',
+    detail: 'Spring Boot 3, JWT/OAuth2/OTP auth & Modulith backends.',
   },
   {
     id: 'rust-native',
-    name: 'Rust Native Systems',
-    category: 'Systems',
+    name: 'Rust Native',
     tier: 'DIAMOND',
     level: 86,
     icon: './assets/colosseus/items/ElixirOfWrath.png',
-    detail: 'Cross-platform native desktop utilities engineered for 0% idle CPU and 240Hz-360Hz+ rendering.',
+    detail: 'Zero-bloat native desktop apps, 0% idle CPU, 240-360Hz+.',
   },
   {
     id: 'react-ts',
-    name: 'React / TypeScript',
-    category: 'Frontend',
+    name: 'React / TS',
     tier: 'GOLD',
     level: 88,
     icon: './assets/colosseus/items/StormRing.png',
-    detail: 'React 18/19, TypeScript, Tailwind CSS, Ant Design, interactive canvas & pixel UI craftsmanship.',
+    detail: 'React, TypeScript, Tailwind, Ant Design & pixel UI.',
   },
   {
     id: 'data-arch',
-    name: 'Clean Arch / DDD',
-    category: 'Architecture',
+    name: 'Clean / DDD',
     tier: 'GOLD',
     level: 85,
     icon: './assets/colosseus/items/ThornsAegis.png',
-    detail: 'Domain-Driven Design, Clean Architecture, MVC, Singleton & Service Locator patterns.',
+    detail: 'Clean Architecture, DDD, MVC & design patterns.',
   },
   {
     id: 'db-node',
-    name: 'MongoDB / Node / PHP',
-    category: 'Data & Web',
+    name: 'DB / Node',
     tier: 'IRON',
     level: 82,
     icon: './assets/colosseus/items/DiamondChestplate.png',
-    detail: 'Flexible full-stack data modeling, API integration, and AI chatbot / agent-assisted workflows.',
+    detail: 'MongoDB, SQL, Node.js, PHP & AI chatbot integration.',
   },
 ];
 
@@ -194,53 +181,31 @@ export const QUEST_PROJECTS: QuestProject[] = [
     id: 'colosseus-online',
     title: 'Colosseus Online',
     rank: 'FLAGSHIP',
-    rankBadge: 'FLAGSHIP · S-RANK',
-    period: '2025 - 2026',
-    tagline: '2D Pixel-Art Multiplayer Action RPG in Unity & C#',
+    badge: 'S-RANK',
     description:
-      'Original multiplayer pixel-art RPG whose sprites, UI panels, bitmap font, and SFX power this entire website. Features modular dungeon & overworld scenes, custom boss rigs (SlimeKing, OrcLord, AncientGolem), smithing, and cursor-carry inventory.',
-    highlights: [
-      '2-way front/back facing & dynamic weapon sorting order',
-      'CSV-driven localization & branching NPC dialogue system',
-      'Hand-crafted Aseprite pixel art, boss rigs & multiplayer sync',
-    ],
-    tech: ['Unity', 'C#', 'Multiplayer', 'Aseprite', 'Clean Arch'],
+      '2D pixel-art multiplayer RPG in Unity & C# — boss rigs (SlimeKing, OrcLord), smithing & inventory.',
+    tech: ['Unity', 'C#', 'Multiplayer', 'Aseprite'],
     repoUrl: 'https://github.com/AndrewQng/Colosseus-Online',
     icon: './assets/colosseus/items/DiamondSword.png',
-    bossPreview: true,
   },
   {
     id: 'dynamic-rust',
     title: 'DynamicRust',
     rank: 'SECONDARY',
-    rankBadge: 'FEATURED · S-RANK',
-    period: '2026',
-    tagline: '100% Pure Native Rust Liquid Glass Dynamic Island',
+    badge: 'S-RANK',
     description:
-      'Ultra-lightweight native Dynamic Island experience for Windows, macOS & Linux — featuring real-time Live Synced Lyrics, liquid glass compositing, 0% idle CPU utilization, and silky 240Hz-360Hz+ high-refresh rendering.',
-    highlights: [
-      '100% pure native Rust — zero Electron bloat, 0% idle CPU',
-      'Live Synced Lyrics with smooth 240Hz-360Hz+ frame pacing',
-      'Cross-platform liquid glass shell for Windows, macOS & Linux',
-    ],
-    tech: ['Rust', 'Native UI', '240Hz-360Hz+', 'Windows/macOS/Linux'],
+      '100% Pure Native Rust Liquid Glass Dynamic Island for Win/macOS/Linux — Live Lyrics, 0% Idle CPU, 360Hz+.',
+    tech: ['Rust', 'Native UI', '0% Idle CPU', '360Hz+'],
     repoUrl: 'https://github.com/AndrewQng/DynamicRust',
     icon: './assets/colosseus/items/FrostCharm.png',
   },
   {
     id: 'andrew-sport',
-    title: 'AndrewSport E-Commerce',
+    title: 'AndrewSport Store',
     rank: 'GUILD',
-    rankBadge: 'QUEST · A-RANK',
-    period: '02/2026 - 05/2026',
-    tagline: 'Full-Stack Sports Store with AI Chatbot & Social Auth',
-    description:
-      'Full-stack Monolith e-commerce platform built with Java 17, Spring Boot 3, MongoDB, React 18 & Ant Design. Includes JWT + Google/Facebook login, Email OTP verification, and a Vietnamese AI shopping assistant.',
-    highlights: [
-      'JWT + Google/Facebook OAuth2 + Email OTP security flow',
-      'Integrated Vietnamese AI Chatbot for product recommendations',
-    ],
-    tech: ['Java 17', 'Spring Boot 3', 'MongoDB', 'React 18', 'Ant Design'],
+    badge: 'A-RANK',
+    description: 'Spring Boot 3 + MongoDB + React e-commerce with JWT, OTP & AI Chatbot.',
+    tech: ['Java 17', 'Spring Boot', 'MongoDB', 'React'],
     repoUrl: 'https://github.com/AndrewQng/AndrewSport-Web-E-commerce',
     icon: './assets/colosseus/items/CopperSword.png',
   },
@@ -248,16 +213,9 @@ export const QUEST_PROJECTS: QuestProject[] = [
     id: 'vindining',
     title: 'VinDining',
     rank: 'GUILD',
-    rankBadge: 'QUEST · A-RANK',
-    period: '2025 - 2026',
-    tagline: 'Fine Dining Restaurant Management Platform in C# / .NET',
-    description:
-      'Structured C# / .NET hospitality and fine-dining web system built with clean domain boundaries, reservation management, and responsive service flows.',
-    highlights: [
-      'Clean layered C# / .NET architecture with domain models',
-      'End-to-end dining reservation & menu management experience',
-    ],
-    tech: ['C#', '.NET', 'Clean Arch', 'SQL'],
+    badge: 'A-RANK',
+    description: 'Fine dining restaurant & reservation platform built with C# / .NET.',
+    tech: ['C#', '.NET', 'Clean Arch'],
     repoUrl: 'https://github.com/AndrewQng/VinDining',
     icon: './assets/colosseus/items/TitanGrip.png',
   },

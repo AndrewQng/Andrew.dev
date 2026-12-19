@@ -1,20 +1,20 @@
 /* ==========================================================================
-   COLOSSEUS ONLINE × ANDREW PORTFOLIO 2026
-   Fully Responsive Horizontal World Strip · 1px-Accurate Pixel Sprite Crops
+   COLOSSEUS ONLINE × HOLLOW KNIGHT ATMOSPHERE · PORTFOLIO 2026
+   Uniform 4x Pixel Ratio (1 art px = 4 CSS px) · Proximity RPG World
    ========================================================================== */
 
 :root {
   --font-pixel: 'BoldPixels', 'Courier New', monospace;
   --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
 
-  /* Dark-fantasy twilight & Colosseus steel palette */
-  --bg-void: #121024;
-  --panel-fill: rgba(18, 24, 37, 0.94);
-  --panel-rim-mid: #435568;
+  /* Hollow Knight midnight-indigo & Colosseus steel palette */
+  --bg-void: #080b13;
+  --panel-fill: rgba(13, 19, 31, 0.94);
+  --panel-rim-mid: #40546b;
 
-  --text-bright: #f2f6fb;
-  --text-main: #d8e3ef;
-  --text-muted: #93a8bf;
+  --text-bright: #f4f8fc;
+  --text-main: #dbe6f2;
+  --text-muted: #93a9c2;
 
   --cyan-glow: #4ef2ff;
   --cyan-deep: #1594b0;
@@ -24,10 +24,10 @@
   --hp-red: #d93848;
   --hp-red-hi: #ff6b7a;
 
-  /* Responsive vertical budget (Desktop default) */
-  --hud-top-safe: 78px;
-  --ground-height: 144px;
-  --scene-band: 122px;
+  /* Tall side-scroller grass & stone floor (platform sits high & grounded) */
+  --hud-top-safe: 80px;
+  --ground-height: 212px;
+  --scene-band: 132px;
 }
 
 *,
@@ -57,7 +57,7 @@ body,
 }
 
 /* ==========================================================================
-   VIEWPORT & 5-LAYER MOUNTAIN DUSK PARALLAX BACKDROP (CC0 OpenGameArt)
+   HOLLOW KNIGHT-INSPIRED ATMOSPHERIC PARALLAX BACKGROUND
    ========================================================================== */
 
 .colosseus-viewport {
@@ -65,15 +65,30 @@ body,
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  background: linear-gradient(180deg, #1b1730 0%, #2d2240 48%, #473253 76%, #241b2e 100%);
+  background: linear-gradient(180deg, #070a12 0%, #0e1524 44%, #182338 78%, #1d2c42 100%);
 }
 
 .parallax-sky {
   position: absolute;
-  inset: 0 0 var(--ground-height) 0;
+  inset: 0 0 calc(var(--ground-height) - 24px) 0;
   pointer-events: none;
   overflow: hidden;
   z-index: 1;
+}
+
+.hk-moon-glow {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  width: 640px;
+  height: 360px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(116, 168, 224, 0.22) 0%,
+    rgba(72, 118, 172, 0.08) 48%,
+    transparent 74%
+  );
 }
 
 .parallax-layer {
@@ -84,50 +99,83 @@ body,
   will-change: background-position;
 }
 
-.layer-bg {
-  background-image: var(--img-parallax-bg);
-  background-size: auto 100%;
-  opacity: 0.95;
-}
-
-.layer-far {
-  background-image: var(--img-parallax-far);
-  background-size: auto 88%;
-  opacity: 0.85;
-}
-
-.layer-mountains {
-  background-image: var(--img-parallax-mountains);
-  background-size: auto 84%;
+/* 240x120 art px scaled exact 4x = 960x480 */
+.layer-hk-spires {
+  background-image: var(--img-hk-spires);
+  background-size: 960px 480px;
   opacity: 0.92;
 }
 
-.layer-trees {
-  background-image: var(--img-parallax-trees);
-  background-size: auto 74%;
-  opacity: 0.95;
+.layer-hk-ruins {
+  background-image: var(--img-hk-ruins);
+  background-size: 960px 480px;
+  opacity: 0.96;
 }
 
-.layer-fg-trees {
-  background-image: var(--img-parallax-fg);
-  background-size: auto 66%;
-  opacity: 0.92;
+.hk-mist-band {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  pointer-events: none;
+}
+
+.mist-far {
+  bottom: 18%;
+  height: 150px;
+  background: linear-gradient(180deg, transparent, rgba(78, 128, 178, 0.14) 55%, transparent);
+  animation: mist-drift 18s ease-in-out infinite alternate;
+}
+
+.mist-near {
+  bottom: 0;
+  height: 110px;
+  background: linear-gradient(180deg, transparent, rgba(92, 168, 172, 0.16) 70%, rgba(12, 22, 32, 0.55));
+  animation: mist-drift 13s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes mist-drift {
+  from {
+    transform: translateX(-24px);
+  }
+  to {
+    transform: translateX(24px);
+  }
+}
+
+/* Floating Hollow Knight luminescent cavern spores */
+.hk-spores {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hk-spore {
+  position: absolute;
+  background: rgba(188, 232, 255, 0.72);
+  box-shadow: 0 0 8px rgba(114, 214, 255, 0.65);
+  animation: spore-float 10s ease-in-out infinite;
+}
+
+@keyframes spore-float {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: translate(0, 0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate(14px, -26px);
+  }
 }
 
 .sky-vignette {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(13, 12, 26, 0.56) 0%,
-    rgba(13, 12, 26, 0.14) 36%,
-    rgba(13, 12, 26, 0.08) 78%,
-    rgba(12, 11, 20, 0.52) 100%
-  );
+  background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(5, 8, 15, 0.62) 100%);
 }
 
 /* ==========================================================================
-   HORIZONTAL WORLD STRIP & PIXEL GROUND ROAD
+   HORIZONTAL WORLD STRIP & TALL SIDE-SCROLLER PIXEL GRASS FLOOR (4x TILES)
    ========================================================================== */
 
 .world-strip {
@@ -149,69 +197,111 @@ body,
   z-index: 6;
 }
 
-.ground-grass-edge {
+/* 64x64 grass+stone tile @ exact 4x = 256x256 seamless repeat */
+.ground-grass-tiles {
   position: absolute;
-  top: 0;
+  top: -16px;
   left: 0;
   right: 0;
-  height: 18px;
-  background: repeating-linear-gradient(
-    90deg,
-    #3f7a44 0 12px,
-    #4e9452 12px 24px,
-    #33663a 24px 36px,
-    #4a8b4e 36px 48px
-  );
-  border-top: 4px solid #6db86a;
-  border-bottom: 4px solid #233f28;
-  box-shadow: 0 -4px 0 rgba(12, 16, 22, 0.75);
+  height: 256px;
+  background-image: var(--img-grass-floor);
+  background-repeat: repeat-x;
+  background-size: 256px 256px;
 }
 
-.ground-stone-path {
+.ground-deep-cavern {
   position: absolute;
-  top: 18px;
-  left: 0;
-  right: 0;
-  height: 52px;
-  background-color: #4d4958;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.07) 0 4px,
-      transparent 4px 32px,
-      rgba(0, 0, 0, 0.18) 32px 36px,
-      transparent 36px 64px
-    ),
-    repeating-linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.06) 0 4px,
-      transparent 4px 24px,
-      rgba(0, 0, 0, 0.22) 24px 28px
-    );
-  border-bottom: 4px solid #2b2736;
-}
-
-.ground-subsoil {
-  position: absolute;
-  top: 70px;
+  top: 240px;
   left: 0;
   right: 0;
   bottom: 0;
-  background: repeating-linear-gradient(
-    90deg,
-    #252030 0 24px,
-    #201b2a 24px 48px,
-    #1a1624 48px 72px
-  );
+  background: #0d111b;
 }
 
 /* ==========================================================================
-   TRAVELER (Colosseus Hero @ 4x + Behind-Body Shoulder Diamond Sword @ 2x)
+   WORLD TORCHES (OFF Frame 5 at start -> ON Frames 0-4 when approached!)
+   Uniform 4x scale (32x32 @ 4x = 128x128; opaque y = 6..22 -> bottomPad=9px)
+   ========================================================================== */
+
+.world-torches-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--ground-height);
+  height: 0;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.world-torch-post {
+  position: absolute;
+  bottom: -6px;
+  transform: translateX(-50%);
+}
+
+.torch-light-aura {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: 240px;
+  height: 180px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 166, 66, 0.36) 0%,
+    rgba(255, 108, 34, 0.14) 44%,
+    transparent 72%
+  );
+  animation: aura-pulse 1.5s ease-in-out infinite;
+}
+
+/* Crop 32x32 @ 4x (128x128) cleanly to y = 5..23 (height 76px), bottom sits flush on grass */
+.torch-sprite-clip {
+  position: relative;
+  width: 64px;
+  height: 76px;
+  overflow: hidden;
+}
+
+.torch-sprite {
+  position: relative;
+  left: -32px;
+  top: -18px;
+  width: 128px;
+  height: 128px;
+  background-image: var(--img-torch);
+  background-repeat: no-repeat;
+  background-size: 768px 128px; /* 192x32 @ 4x */
+}
+
+/* Frame 5 (x=160 @ 4x = -640px) = UNLIT / OFF torch */
+.torch-off {
+  background-position: -640px 0px;
+  filter: brightness(0.75);
+}
+
+/* Frames 0..4 ONLY (0px -> -640px in 5 steps) = LIT / BURNING torch */
+.anim-torch-on {
+  animation: torch-burn-on 0.55s steps(5) infinite;
+  filter: drop-shadow(0 0 12px rgba(255, 145, 48, 0.72));
+}
+
+@keyframes torch-burn-on {
+  from {
+    background-position: 0px 0px;
+  }
+  to {
+    background-position: -640px 0px;
+  }
+}
+
+/* ==========================================================================
+   TRAVELER (Colosseus Hero @ 4x + Diamond Sword @ 4x BEHIND shoulder + Jump!)
    ========================================================================== */
 
 .traveler {
   position: absolute;
-  bottom: calc(var(--ground-height) - 34px);
+  bottom: calc(var(--ground-height) - 10px);
   width: 128px;
   height: 112px;
   transform: translateX(-50%);
@@ -220,20 +310,27 @@ body,
   z-index: 25;
 }
 
+.traveler-air-wrap {
+  position: relative;
+  width: 128px;
+  height: 112px;
+  will-change: transform;
+}
+
 .traveler-nametag {
   position: absolute;
-  top: -6px;
+  top: -12px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 1px 7px;
-  background: rgba(14, 19, 30, 0.92);
+  padding: 2px 9px;
+  background: rgba(10, 15, 25, 0.92);
   border: 2px solid var(--cyan-glow);
   color: var(--cyan-glow);
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 1px;
   white-space: nowrap;
-  text-shadow: 2px 2px 0 #09101a;
-  z-index: 10;
+  text-shadow: 2px 2px 0 #070b14;
+  z-index: 12;
 }
 
 .traveler-rig {
@@ -247,29 +344,28 @@ body,
   transform: scaleX(-1);
 }
 
-/* z-index 0: Contact shadow flush under boots */
+/* Ground shadow stays pinned to grass while jumping */
 .traveler-shadow {
   position: absolute;
   left: 50%;
-  bottom: 2px;
+  bottom: 0;
   width: 60px;
   height: 28px;
-  transform: translateX(-50%);
-  opacity: 0.62;
   z-index: 0;
 }
 
-/* z-index 1: Diamond Sword BEHIND hero body, resting cleanly over back shoulder */
+/* z-index 1: Diamond Sword at EXACT 4x scale (128x128, matching 16 PPU Player!)
+   Layered BEHIND the hero body so the greatsword rests diagonally on the shoulder! */
 .traveler-sword-anchor {
   position: absolute;
-  left: 16px;
-  top: 18px;
-  width: 64px;
-  height: 64px;
+  left: -26px;
+  top: -34px;
+  width: 128px;
+  height: 128px;
   z-index: 1;
   transform-origin: 50% 50%;
-  transform: rotate(-84deg);
-  filter: drop-shadow(0 0 6px rgba(78, 242, 255, 0.55));
+  transform: rotate(-82deg);
+  filter: drop-shadow(0 0 8px rgba(78, 242, 255, 0.5));
 }
 
 .traveler.is-idle .traveler-sword-anchor {
@@ -280,9 +376,14 @@ body,
   animation: sword-shoulder-walk 0.44s steps(4) infinite;
 }
 
+.traveler.is-airborne .traveler-sword-anchor {
+  animation: none;
+  transform: rotate(-92deg) translateY(-4px);
+}
+
 .traveler-diamond-sword {
-  width: 64px;
-  height: 64px;
+  width: 128px;
+  height: 128px;
   display: block;
 }
 
@@ -305,7 +406,7 @@ body,
   height: 256px;
   background-image: var(--img-player);
   background-repeat: no-repeat;
-  background-size: 1536px 1280px; /* 384x320 @ 4x integer scale */
+  background-size: 1536px 1280px; /* 384x320 @ 4x */
 }
 
 .anim-player-idle {
@@ -337,33 +438,33 @@ body,
 @keyframes sword-shoulder-idle {
   0%,
   100% {
-    transform: rotate(-84deg) translateY(0px);
+    transform: rotate(-82deg) translateY(0px);
   }
   50% {
-    transform: rotate(-81deg) translateY(2px);
+    transform: rotate(-79deg) translateY(2px);
   }
 }
 
 @keyframes sword-shoulder-walk {
   0% {
-    transform: rotate(-87deg) translateY(0px);
+    transform: rotate(-85deg) translateY(0px);
   }
   25% {
-    transform: rotate(-79deg) translateY(-3px);
+    transform: rotate(-77deg) translateY(-3px);
   }
   50% {
-    transform: rotate(-85deg) translateY(2px);
+    transform: rotate(-83deg) translateY(2px);
   }
   75% {
-    transform: rotate(-80deg) translateY(-2px);
+    transform: rotate(-78deg) translateY(-2px);
   }
   100% {
-    transform: rotate(-87deg) translateY(0px);
+    transform: rotate(-85deg) translateY(0px);
   }
 }
 
 /* ==========================================================================
-   WORLD ZONES — RESPONSIVE CENTERED LAYOUT & SCROLLABLE 9-SLICE PANELS
+   WORLD ZONES — PROXIMITY-REVEALED 9-SLICE PANELS & LARGER TYPOGRAPHY
    ========================================================================== */
 
 .world-zones-layer {
@@ -376,9 +477,9 @@ body,
 .world-zone {
   position: absolute;
   top: var(--hud-top-safe);
-  bottom: calc(var(--ground-height) - 22px);
+  bottom: calc(var(--ground-height) - 8px);
   transform: translateX(-50%);
-  width: min(var(--zone-max-w, 840px), calc(100vw - 24px));
+  width: min(var(--zone-max-w, 820px), calc(100vw - 24px));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -386,7 +487,7 @@ body,
 }
 
 .zone-spawn {
-  --zone-max-w: 760px;
+  --zone-max-w: 640px;
 }
 
 .zone-blacksmith {
@@ -394,26 +495,33 @@ body,
 }
 
 .zone-quests {
-  --zone-max-w: 980px;
+  --zone-max-w: 940px;
 }
 
 .zone-campfire {
-  --zone-max-w: 760px;
+  --zone-max-w: 680px;
 }
 
 .zone-panel-stage {
   position: relative;
   width: 100%;
-  pointer-events: auto;
   z-index: 15;
-  transition: filter 0.22s ease;
+  transition: opacity 0.28s ease, transform 0.28s ease;
 }
 
-.world-zone:not(.is-focused) .zone-panel-stage {
-  filter: brightness(0.84);
+/* Proximity auto-reveal: hidden until Traveler walks close! */
+.world-zone.is-hidden .zone-panel-stage {
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  pointer-events: none;
 }
 
-/* Colosseus Online PanelMenu.png 9-slice framing with strict height cap so it NEVER overlaps ground props */
+.world-zone.is-revealed .zone-panel-stage {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
 .colosseus-panel {
   position: relative;
   max-height: calc(100dvh - var(--hud-top-safe) - var(--ground-height) - var(--scene-band));
@@ -425,10 +533,10 @@ body,
   border-image-slice: 14;
   border-image-width: 10px;
   border-image-repeat: stretch;
-  padding: 13px 16px;
+  padding: 16px 20px;
   box-shadow:
-    0 12px 28px rgba(4, 6, 14, 0.72),
-    inset 0 0 0 2px rgba(132, 160, 188, 0.24);
+    0 14px 32px rgba(3, 6, 14, 0.78),
+    inset 0 0 0 2px rgba(132, 160, 188, 0.22);
   user-select: text;
   scrollbar-width: thin;
   scrollbar-color: #4e6682 rgba(11, 16, 26, 0.7);
@@ -447,23 +555,14 @@ body,
   border: 2px solid #0d131f;
 }
 
-.panel-kicker-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
 .rank-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  font-size: 12px;
-  letter-spacing: 0.7px;
+  padding: 2px 9px;
+  font-size: 13px;
+  letter-spacing: 0.8px;
   border: 2px solid currentColor;
-  background: rgba(10, 14, 24, 0.84);
+  background: rgba(8, 12, 22, 0.88);
 }
 
 .chip-cyan {
@@ -478,118 +577,107 @@ body,
   color: var(--ember-bright);
 }
 
-.zone-tag {
-  font-size: 12px;
-  color: var(--text-muted);
-  letter-spacing: 0.8px;
-}
-
 .panel-heading {
   margin: 0;
-  font-size: 22px;
+  font-size: 26px;
   line-height: 1.15;
   color: var(--text-bright);
-  text-shadow: 2px 2px 0 #0a0e18;
+  text-shadow: 2px 2px 0 #080c16;
 }
 
 /* ==========================================================================
-   PIXEL BUTTONS
+   PIXEL BUTTONS (Larger, Crisp Text)
    ========================================================================== */
 
 .pixel-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 7px 12px;
+  gap: 8px;
+  padding: 9px 15px;
   font-family: var(--font-pixel);
-  font-size: 14px;
-  letter-spacing: 0.5px;
+  font-size: 17px;
+  letter-spacing: 0.6px;
   color: var(--text-bright);
-  background: #2b384d;
-  border: 3px solid #0d131f;
+  background: #273448;
+  border: 3px solid #0b101b;
   box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.38),
-    0 3px 0 #090d16;
+    inset 0 3px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.4),
+    0 3px 0 #070b14;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 0.1s ease, background-color 0.12s ease, filter 0.12s ease;
+  transition: transform 0.1s ease, filter 0.12s ease;
   user-select: none;
 }
 
 .pixel-btn:hover {
-  filter: brightness(1.14);
+  filter: brightness(1.15);
   transform: translateY(-1px);
 }
 
 .pixel-btn:active {
   transform: translateY(2px);
-  box-shadow:
-    inset 0 2px 0 rgba(0, 0, 0, 0.35),
-    0 1px 0 #090d16;
 }
 
 .pixel-btn-primary {
-  background: #177894;
-  border-color: #092733;
+  background: #167691;
+  border-color: #082430;
   color: #ecfeff;
 }
 
 .pixel-btn-gold {
-  background: #b67a19;
+  background: #b57918;
   border-color: #362004;
   color: #fff9df;
 }
 
 .pixel-btn-ghost {
-  background: #232d40;
-  border-color: #101724;
+  background: #1f2a3d;
+  border-color: #0e1522;
   color: var(--text-main);
 }
 
 .btn-item-icon {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 }
 
 /* ==========================================================================
-   ZONE 1: SPAWN CAMP
+   ZONE 1: SPAWN (Clean, Minimal Hero)
    ========================================================================== */
 
+.hero-panel {
+  text-align: center;
+  padding: 20px 24px;
+}
+
 .hero-title {
-  margin: 4px 0 2px;
-  font-size: clamp(24px, 3.2vw, 34px);
-  line-height: 1.08;
+  margin: 0 0 6px;
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.05;
   color: var(--text-bright);
-  text-shadow: 3px 3px 0 #0a0f1c;
+  text-shadow: 3px 3px 0 #070b14;
 }
 
 .hero-subname {
-  font-size: clamp(16px, 2vw, 22px);
+  font-size: clamp(20px, 2.5vw, 28px);
   color: var(--gold-bright);
 }
 
 .hero-role-line {
-  margin: 4px 0 8px;
-  font-size: clamp(14px, 1.7vw, 18px);
+  margin: 0 0 16px;
+  font-size: clamp(18px, 2vw, 22px);
   color: var(--cyan-glow);
-  letter-spacing: 0.5px;
-}
-
-.hero-bio {
-  margin: 0 0 12px;
-  font-family: var(--font-body);
-  font-size: 13.5px;
-  line-height: 1.48;
-  color: var(--text-main);
+  letter-spacing: 0.6px;
 }
 
 .hero-cta-row {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
 }
 
 /* ==========================================================================
@@ -598,25 +686,25 @@ body,
 
 .stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1.18fr;
-  gap: 14px;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 16px;
 }
 
 .stats-profile-col {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .stats-identity-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .stats-avatar-box {
-  width: 52px;
-  height: 52px;
+  width: 58px;
+  height: 58px;
   flex-shrink: 0;
   background-image: var(--img-slot-tier);
   background-size: 100% 100%;
@@ -626,113 +714,93 @@ body,
   overflow: hidden;
 }
 
-/* Exact opaque crop of Player.png frame 0 (x=25..37, y=15..32 @ 2x -> 50..74, 30..64) */
 .stats-avatar-sprite {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   background-image: var(--img-player);
   background-repeat: no-repeat;
   background-size: 768px 640px;
-  background-position: -40px -24px;
+  background-position: -38px -22px;
 }
 
 .stats-class-sub {
-  margin-top: 2px;
-  font-size: 13px;
+  margin-top: 3px;
+  font-size: 16px;
   color: var(--cyan-glow);
 }
 
 .stats-edu-box {
-  background: rgba(11, 16, 26, 0.72);
+  background: rgba(9, 14, 24, 0.78);
   border: 2px solid var(--panel-rim-mid);
-  padding: 7px 9px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.stat-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 12.5px;
-}
-
-.stat-key {
-  min-width: 48px;
-  color: var(--gold-bright);
-  letter-spacing: 0.5px;
+  gap: 3px;
 }
 
 .stat-val {
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 14.5px;
+  font-weight: 600;
   color: var(--text-bright);
+}
+
+.stat-muted {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--text-muted);
 }
 
 .stats-pillars {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 
 .pillar-pill {
-  padding: 2px 7px;
-  font-size: 11.5px;
-  background: rgba(34, 48, 70, 0.85);
+  padding: 4px 10px;
+  font-size: 14px;
+  background: rgba(30, 44, 66, 0.9);
   border: 2px solid #485e78;
-  color: var(--text-main);
+  color: var(--text-bright);
 }
 
 .stats-armory-col {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-}
-
-.armory-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 13px;
-  color: var(--gold-bright);
-}
-
-.armory-hint {
-  font-size: 11px;
-  color: var(--text-muted);
+  gap: 9px;
 }
 
 .skill-slots-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 7px;
 }
 
 .skill-slot-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 5px 4px;
-  background: rgba(15, 21, 33, 0.84);
+  gap: 4px;
+  padding: 7px 5px;
+  background: rgba(12, 18, 30, 0.88);
   border: 2px solid #3c4c63;
   color: var(--text-main);
   font-family: var(--font-pixel);
   cursor: pointer;
-  transition: transform 0.1s ease, border-color 0.12s ease, background-color 0.12s ease;
+  transition: transform 0.1s ease, border-color 0.12s ease;
 }
 
 .skill-slot-btn:hover,
 .skill-slot-btn.is-selected {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   border-color: var(--cyan-glow);
-  background: rgba(24, 42, 62, 0.96);
+  background: rgba(22, 38, 58, 0.96);
 }
 
 .slot-frame-bg {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background-image: var(--img-slot-frame);
   background-size: 100% 100%;
   display: flex;
@@ -745,26 +813,21 @@ body,
 }
 
 .slot-item-icon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
 }
 
 .slot-short-name {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--text-bright);
   text-align: center;
   line-height: 1.1;
 }
 
-.slot-lv-tag {
-  font-size: 10.5px;
-  color: var(--gold-bright);
-}
-
 .skill-inspect-box {
-  background: rgba(10, 15, 25, 0.88);
+  background: rgba(9, 14, 24, 0.9);
   border: 2px solid var(--panel-rim-mid);
-  padding: 7px 9px;
+  padding: 9px 12px;
 }
 
 .skill-inspect-head {
@@ -772,16 +835,15 @@ body,
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 17px;
   color: var(--text-bright);
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
 
 .tier-badge {
-  font-size: 11px;
-  padding: 1px 6px;
+  font-size: 14px;
+  padding: 1px 7px;
   border: 1px solid currentColor;
-  white-space: nowrap;
 }
 
 .tier-diamond {
@@ -799,112 +861,98 @@ body,
 .skill-inspect-desc {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 1.38;
+  font-size: 14px;
+  line-height: 1.4;
   color: var(--text-main);
 }
 
 /* ==========================================================================
-   ZONE 3: QUEST BOARD (Flagship Colosseus Online TOP, DynamicRust BELOW)
+   ZONE 3: QUEST BOARD (Colosseus Online TOP, DynamicRust BELOW)
    ========================================================================== */
 
 .quest-board-panel {
-  padding: 11px 14px;
+  padding: 13px 16px;
 }
 
 .quest-stack {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 9px;
 }
 
 .quest-card {
-  background: rgba(12, 18, 30, 0.88);
+  background: rgba(10, 16, 28, 0.9);
   border: 2px solid #44576e;
-  padding: 8px 10px;
+  padding: 10px 13px;
 }
 
 .quest-card-flagship {
   display: grid;
-  grid-template-columns: 1fr 128px;
-  gap: 10px;
+  grid-template-columns: 1fr 148px;
+  gap: 12px;
   border-color: var(--cyan-glow);
-  box-shadow: inset 0 0 16px rgba(78, 242, 255, 0.1);
+  box-shadow: inset 0 0 18px rgba(78, 242, 255, 0.12);
 }
 
 .quest-card-secondary {
   border-color: var(--ember-bright);
-  box-shadow: inset 0 0 14px rgba(255, 156, 59, 0.1);
+  box-shadow: inset 0 0 16px rgba(255, 156, 59, 0.12);
 }
 
 .quest-card-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .quest-title-group {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
+  gap: 10px;
 }
 
 .quest-icon {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   padding: 4px;
   background-image: var(--img-slot-frame);
   background-size: 100% 100%;
 }
 
-.quest-badges-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 2px;
-}
-
-.quest-period {
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
 .quest-title {
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.08;
+  margin: 2px 0 0;
+  font-size: 23px;
+  line-height: 1.05;
   color: var(--text-bright);
 }
 
 .quest-link-btn {
-  padding: 4px 9px;
-  font-size: 12px;
+  padding: 6px 12px;
+  font-size: 15px;
   white-space: nowrap;
 }
 
 .quest-desc {
-  margin: 5px 0;
+  margin: 7px 0 8px;
   font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 1.38;
+  font-size: 14.5px;
+  line-height: 1.42;
   color: var(--text-main);
 }
 
 .quest-tech-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 
 .tech-chip {
-  padding: 2px 6px;
-  font-size: 11px;
-  background: rgba(34, 46, 66, 0.9);
+  padding: 2px 8px;
+  font-size: 13px;
+  background: rgba(30, 42, 62, 0.92);
   border: 1px solid #526882;
   color: var(--text-main);
 }
@@ -919,35 +967,33 @@ body,
   color: #ffd8b5;
 }
 
-/* Live SlimeKing Boss Preview (opaque bounds y=7..72 inside 128x128) */
+/* Unclipped SlimeKing Boss Preview (full 128px frame width, zero right clip!) */
 .quest-boss-showcase {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 58%, rgba(78, 242, 255, 0.2), rgba(10, 15, 25, 0.92) 74%);
+  gap: 4px;
+  background: radial-gradient(circle at 50% 54%, rgba(78, 242, 255, 0.2), rgba(8, 13, 22, 0.95) 74%);
   border: 2px solid #2d5568;
-  padding: 4px;
+  padding: 6px;
 }
 
 .boss-sprite-stage {
-  width: 96px;
-  height: 70px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
+  width: 128px;
+  height: 82px;
   overflow: hidden;
+  display: flex;
+  justify-content: center;
 }
 
 .slimeking-sprite {
   width: 128px;
   height: 128px;
-  margin-top: -2px;
+  flex-shrink: 0;
   background-image: var(--img-slimeking);
   background-repeat: no-repeat;
   background-size: 512px 512px;
-  transform: scale(0.75);
-  transform-origin: top center;
 }
 
 .anim-slimeking {
@@ -964,44 +1010,40 @@ body,
 }
 
 .boss-label {
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--cyan-glow);
-  text-align: center;
+  letter-spacing: 0.6px;
 }
 
 .quest-guild-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
+  gap: 9px;
 }
 
 .quest-card-compact {
-  padding: 7px 9px;
+  padding: 9px 11px;
 }
 
 .quest-compact-head {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .quest-icon-sm {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   padding: 2px;
   flex-shrink: 0;
   background-image: var(--img-slot-frame);
   background-size: 100% 100%;
 }
 
-.quest-compact-titles {
+.quest-compact-head h4 {
   flex: 1;
-  min-width: 0;
-}
-
-.quest-compact-titles h4 {
   margin: 0;
-  font-size: 14px;
+  font-size: 18px;
   color: var(--text-bright);
   white-space: nowrap;
   overflow: hidden;
@@ -1009,47 +1051,40 @@ body,
 }
 
 .quest-sm-btn {
-  padding: 3px 7px;
-  font-size: 11.5px;
+  padding: 4px 9px;
+  font-size: 14px;
 }
 
 .quest-compact-desc {
-  margin: 4px 0 5px;
+  margin: 6px 0 0;
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 13.5px;
+  line-height: 1.38;
   color: var(--text-muted);
 }
 
 /* ==========================================================================
-   ZONE 4: CAMPFIRE
+   ZONE 4: CAMPFIRE (Clean Contact & Credits)
    ========================================================================== */
 
 .campfire-heading {
-  font-size: clamp(18px, 2.2vw, 24px);
+  font-size: 26px;
   color: var(--gold-bright);
-  margin-bottom: 5px;
-}
-
-.campfire-copy {
-  margin: 0 0 12px;
-  font-family: var(--font-body);
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--text-main);
+  margin-bottom: 12px;
 }
 
 .contact-actions-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .contact-btn {
   width: 100%;
   justify-content: flex-start;
-  padding: 9px 12px;
-  font-size: 13px;
+  padding: 11px 14px;
+  font-size: 16px;
   word-break: break-word;
 }
 
@@ -1057,21 +1092,21 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  padding-top: 9px;
+  padding-top: 10px;
   border-top: 2px solid rgba(106, 128, 150, 0.3);
 }
 
 .back-spawn-btn {
-  padding: 5px 10px;
-  font-size: 12px;
+  padding: 6px 12px;
+  font-size: 15px;
 }
 
 .credits-line {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-muted);
 }
 
@@ -1080,7 +1115,7 @@ body,
 }
 
 /* ==========================================================================
-   GROUND LANDMARK PROPS (Center-Relative + Exact Grounded Crops)
+   WORLD LANDMARK PROPS (Uniform 4x Scale, Zero Green Trees, Flush on Grass)
    ========================================================================== */
 
 .zone-props-row {
@@ -1091,104 +1126,29 @@ body,
   z-index: 10;
 }
 
-.prop-tree {
-  position: absolute;
-  bottom: 0;
-  pointer-events: none;
-}
-
-.prop-tree-lg {
-  width: 116px;
-  height: 116px;
-}
-
-.prop-tree-tall {
-  width: 126px;
-  height: 144px;
-}
-
-.prop-barrel {
-  position: absolute;
-  bottom: 4px;
-  width: 48px;
-  height: 48px;
-}
-
 .prop-signpost {
   position: absolute;
-  bottom: 4px;
-  width: 56px;
-  height: 56px;
+  left: calc(50% + 92px);
+  bottom: 0;
+  width: 64px;
+  height: 64px;
 }
 
-.prop-woodpile {
-  position: absolute;
-  bottom: 6px;
-  width: 56px;
-  height: 56px;
-}
-
-.prop-lantern {
-  position: absolute;
-  bottom: 12px;
-  width: 56px;
-  height: 28px;
-  filter: drop-shadow(0 0 10px rgba(255, 190, 80, 0.55));
-}
-
-.prop-caption {
-  display: inline-block;
-  margin-top: 2px;
-  padding: 1px 6px;
-  background: rgba(11, 15, 24, 0.9);
-  border: 2px solid #596f88;
-  color: var(--gold-bright);
-  font-family: var(--font-pixel);
-  font-size: 10.5px;
-  letter-spacing: 0.7px;
-  white-space: nowrap;
-}
-
-/* Animated 6-frame Torch (bottomPad=9px -> compensated with bottom: -16px) */
-.prop-torch {
-  position: absolute;
-  bottom: -16px;
-  width: 96px;
-  height: 96px;
-  background-image: var(--img-torch);
-  background-repeat: no-repeat;
-  background-size: 576px 96px;
-  filter: drop-shadow(0 0 14px rgba(255, 138, 42, 0.55));
-}
-
-.anim-torch {
-  animation: torch-flicker 0.66s steps(6) infinite;
-}
-
-@keyframes torch-flicker {
-  from {
-    background-position: 0px 0px;
-  }
-  to {
-    background-position: -576px 0px;
-  }
-}
-
-/* BLACKSMITH FORGE: Strictly 1 Anvil + 1 Blacksmith NPC centered right of Traveler */
+/* Blacksmith Forge: 1 Side-View Anvil (4x = 80x64) + 1 Blacksmith NPC (4x) */
 .forge-glow {
   position: absolute;
-  left: calc(50% - 90px);
-  bottom: -16px;
+  left: calc(50% - 80px);
+  bottom: -14px;
   width: 280px;
-  height: 120px;
-  background: radial-gradient(circle, rgba(255, 132, 48, 0.32) 0%, transparent 70%);
+  height: 130px;
+  background: radial-gradient(circle, rgba(255, 132, 48, 0.3) 0%, transparent 72%);
   pointer-events: none;
 }
 
 .prop-anvil-btn,
 .prop-blacksmith-btn {
   position: absolute;
-  bottom: 4px;
+  bottom: 0;
   background: transparent;
   border: none;
   padding: 0;
@@ -1200,38 +1160,34 @@ body,
 }
 
 .prop-anvil-btn {
-  left: calc(50% - 20px);
+  left: calc(50% - 22px);
 }
 
 .prop-blacksmith-btn {
-  left: calc(50% + 72px);
+  left: calc(50% + 78px);
 }
 
-/* Exact 4x opaque crop of Anvil.png (x=23..39, y=21..32 -> 68x48px) */
-.prop-anvil-crop {
-  width: 76px;
-  height: 54px;
-  background-image: var(--img-anvil);
-  background-repeat: no-repeat;
-  background-size: 256px 256px;
-  background-position: -88px -80px;
+.prop-side-anvil {
+  width: 80px;
+  height: 64px;
+  display: block;
   transition: transform 0.08s ease;
 }
 
-.prop-anvil-btn:hover .prop-anvil-crop {
+.prop-anvil-btn:hover .prop-side-anvil {
   transform: scale(1.06);
 }
 
-.prop-anvil-btn.is-struck .prop-anvil-crop {
+.prop-anvil-btn.is-struck .prop-side-anvil {
   transform: scale(0.94, 1.08);
   filter: brightness(1.35);
 }
 
 .anvil-spark-burst {
   position: absolute;
-  top: -18px;
+  top: -22px;
   font-family: var(--font-pixel);
-  font-size: 13px;
+  font-size: 16px;
   color: var(--gold-bright);
   text-shadow: 2px 2px 0 #000;
   white-space: nowrap;
@@ -1245,11 +1201,10 @@ body,
   }
   to {
     opacity: 0;
-    transform: translateY(-18px);
+    transform: translateY(-20px);
   }
 }
 
-/* Exact 4x opaque crop of NPC1.png (x=24..36, y=11..31 -> 52x84px) */
 .prop-blacksmith-clip {
   width: 72px;
   height: 88px;
@@ -1286,98 +1241,77 @@ body,
 .npc-speech-bubble {
   position: absolute;
   left: 78px;
-  top: 6px;
+  top: 4px;
   width: 210px;
-  padding: 6px 9px;
-  background: rgba(14, 19, 31, 0.95);
+  padding: 7px 10px;
+  background: rgba(11, 16, 28, 0.96);
   border: 2px solid var(--gold-bright);
   color: var(--text-bright);
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.35;
   text-align: left;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
   z-index: 4;
 }
 
-/* Wooden Quest Notice Board Prop */
-.prop-wooden-board {
+/* Pixel-Art Wooden Quest Board (34x30 @ 4x = 136x120) */
+.prop-questboard-btn {
   position: absolute;
-  left: calc(50% - 10px);
-  bottom: 4px;
-  width: 124px;
+  left: calc(50% - 14px);
+  bottom: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
-.board-roof {
-  width: 122px;
-  height: 14px;
-  background: #5b3720;
-  border: 3px solid #221208;
-  box-shadow: inset 0 4px 0 #7b4d2d;
-}
-
-.board-face {
-  position: relative;
-  width: 108px;
-  height: 62px;
-  background: #875530;
-  border-left: 4px solid #221208;
-  border-right: 4px solid #221208;
-  border-bottom: 4px solid #221208;
-  box-shadow: inset 0 0 0 3px #673d21;
-}
-
-.board-note {
-  position: absolute;
+.prop-questboard-img {
+  width: 136px;
+  height: 120px;
   display: block;
-  background: #f5e6c4;
-  border: 2px solid #4a3319;
 }
 
-.note-1 {
-  top: 8px;
-  left: 10px;
-  width: 30px;
-  height: 34px;
-  border-top: 4px solid #35d6f0;
+.proximity-marker {
+  margin-bottom: 4px;
+  padding: 2px 10px;
+  background: rgba(10, 15, 25, 0.94);
+  border: 2px solid var(--gold-bright);
+  color: var(--gold-bright);
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  animation: marker-bob 1.2s ease-in-out infinite;
 }
 
-.note-2 {
-  top: 12px;
-  left: 46px;
-  width: 24px;
-  height: 28px;
-  border-top: 4px solid #ff8a34;
+@keyframes marker-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
-.note-3 {
-  top: 22px;
-  right: 8px;
-  width: 22px;
-  height: 24px;
-  border-top: 4px solid #f8d052;
-}
-
-.board-legs {
-  width: 82px;
-  height: 16px;
-  border-left: 8px solid #4a2a15;
-  border-right: 8px solid #4a2a15;
-}
-
-/* Animated 4-Frame CC0 Campfire */
+/* Animated 4x Campfire (64x16 @ 4x = 256x64) */
 .campfire-warm-aura {
   position: absolute;
-  left: calc(50% - 110px);
+  left: calc(50% - 100px);
   bottom: -24px;
-  width: 260px;
-  height: 140px;
-  background: radial-gradient(circle, rgba(255, 126, 36, 0.44) 0%, rgba(255, 80, 20, 0.14) 45%, transparent 72%);
+  width: 280px;
+  height: 150px;
+  background: radial-gradient(circle, rgba(255, 126, 36, 0.34) 0%, rgba(255, 80, 20, 0.12) 48%, transparent 74%);
   pointer-events: none;
+  transition: transform 0.3s ease, opacity 0.3s ease;
   animation: aura-pulse 1.8s ease-in-out infinite;
+}
+
+.campfire-warm-aura.is-bright {
+  background: radial-gradient(circle, rgba(255, 140, 44, 0.5) 0%, rgba(255, 86, 22, 0.18) 50%, transparent 76%);
 }
 
 @keyframes aura-pulse {
@@ -1394,8 +1328,8 @@ body,
 
 .prop-campfire-wrap {
   position: absolute;
-  left: calc(50% + 12px);
-  bottom: 4px;
+  left: calc(50% + 14px);
+  bottom: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1427,7 +1361,7 @@ body,
 
 .campfire-embers {
   position: absolute;
-  bottom: 56px;
+  bottom: 54px;
   width: 64px;
   height: 54px;
   pointer-events: none;
@@ -1462,14 +1396,14 @@ body,
 }
 
 /* ==========================================================================
-   PERSISTENT TOP & BOTTOM RPG HUD
+   PERSISTENT TOP HUD & CAVERN-EMBEDDED BOTTOM CONTROLS (Larger Crisp Fonts)
    ========================================================================== */
 
 .rpg-hud-top {
   position: fixed;
-  top: 10px;
-  left: 14px;
-  right: 14px;
+  top: 12px;
+  left: 16px;
+  right: 16px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -1483,16 +1417,15 @@ body,
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 10px;
-  background: rgba(16, 22, 34, 0.94);
-  border: 3px solid #0b0f19;
+  padding: 6px 12px;
+  background: rgba(12, 18, 30, 0.94);
+  border: 3px solid #090d16;
   box-shadow:
-    inset 0 0 0 2px #4e6279,
-    0 6px 18px rgba(0, 0, 0, 0.55);
+    inset 0 0 0 2px #4a5f78,
+    0 6px 18px rgba(0, 0, 0, 0.6);
 }
 
 .hud-portrait-slot {
-  position: relative;
   width: 44px;
   height: 44px;
   background-image: var(--img-slot-tier);
@@ -1504,7 +1437,6 @@ body,
   flex-shrink: 0;
 }
 
-/* Exact opaque crop of Player.png frame 0 (hero face & cloak centered!) */
 .hud-portrait-sprite {
   width: 40px;
   height: 40px;
@@ -1514,21 +1446,10 @@ body,
   background-position: -42px -26px;
 }
 
-.hud-lv-pill {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  padding: 0 4px;
-  background: #0d1320;
-  color: var(--gold-bright);
-  font-size: 10px;
-  line-height: 1.2;
-}
-
 .hud-status-meta {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .hud-name-row {
@@ -1538,19 +1459,19 @@ body,
 }
 
 .hud-player-name {
-  font-size: 16px;
+  font-size: 19px;
   color: var(--text-bright);
   letter-spacing: 0.7px;
 }
 
-.hud-player-role {
-  font-size: 11.5px;
-  color: var(--cyan-glow);
+.hud-lv-inline {
+  font-size: 14px;
+  color: var(--gold-bright);
 }
 
 .hud-hp-wrap {
   position: relative;
-  width: 164px;
+  width: 152px;
   height: 18px;
   background: #1a121b;
   border: 2px solid #0c0e16;
@@ -1582,13 +1503,13 @@ body,
   align-items: center;
   justify-content: center;
   height: 100%;
-  font-size: 10.5px;
+  font-size: 12px;
   color: #fff;
   text-shadow: 1px 1px 0 #000;
 }
 
 .hud-nav-card {
-  gap: 6px;
+  gap: 8px;
 }
 
 .hud-zone-pills {
@@ -1597,47 +1518,46 @@ body,
 }
 
 .hud-zone-btn {
-  padding: 5px 9px;
-  font-size: 12.5px;
-  background: #222d40;
+  padding: 6px 11px;
+  font-size: 15px;
+  background: #202c3f;
 }
 
 .hud-zone-btn.is-active {
-  background: #176c86;
+  background: #166c87;
   border-color: var(--cyan-glow);
   color: #ffffff;
 }
 
 .hud-zone-icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
 }
 
-.zone-label-mobile,
 .hud-sfx-mobile {
   display: none;
 }
 
 .hud-sfx-btn {
-  padding: 5px 9px;
-  font-size: 12.5px;
-  background: #2d3c28;
+  padding: 6px 11px;
+  font-size: 15px;
+  background: #283a26;
   color: #c8ffba;
   white-space: nowrap;
 }
 
 .hud-sfx-btn.is-muted {
-  background: #3d242b;
+  background: #3d2229;
   color: #ffb8c0;
 }
 
-/* BOTTOM MOVEMENT DOCK */
+/* BOTTOM CONTROLS DOCK embedded cleanly inside the tall cavern floor */
 .rpg-hud-bottom {
   position: fixed;
-  left: 14px;
-  right: 14px;
-  bottom: 10px;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -1647,92 +1567,66 @@ body,
 .hud-controls-dock {
   pointer-events: auto;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto auto 1fr auto;
   align-items: center;
-  gap: 12px;
-  padding: 7px 12px;
+  gap: 10px;
+  padding: 9px 14px;
   width: min(860px, 100%);
-  background: rgba(14, 19, 31, 0.94);
-  border: 3px solid #090d16;
+  background: rgba(11, 16, 27, 0.94);
+  border: 3px solid #070b13;
   box-shadow:
-    inset 0 0 0 2px #4e6279,
-    0 8px 24px rgba(0, 0, 0, 0.65);
+    inset 0 0 0 2px #465b73,
+    0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+.move-btn,
+.jump-btn {
+  padding: 10px 14px;
+  font-size: 16px;
+  touch-action: none;
 }
 
 .move-btn {
-  min-width: 142px;
-  padding: 9px 12px;
-  font-size: 14px;
-  background: #235870;
-  border-color: #0b2430;
+  min-width: 120px;
+  background: #21546c;
+  border-color: #09202b;
   color: #f0fdff;
-  touch-action: none;
+}
+
+.jump-btn {
+  min-width: 124px;
+  background: #8f6019;
+  border-color: #2f1d04;
+  color: #fff8de;
 }
 
 .move-arrow {
   color: var(--gold-bright);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .move-kbd {
-  padding: 1px 5px;
+  padding: 1px 6px;
   font-family: var(--font-pixel);
-  font-size: 11px;
-  background: rgba(8, 12, 20, 0.72);
+  font-size: 12px;
+  background: rgba(8, 12, 20, 0.78);
   border: 1px solid #6b88a3;
   color: var(--cyan-glow);
 }
 
 .hud-progress-center {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.hud-progress-header {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.hud-current-zone {
-  font-size: 12.5px;
-  color: var(--text-muted);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.hud-current-zone strong {
-  color: var(--gold-bright);
-}
-
-.zone-step-btn {
-  width: 24px;
-  height: 20px;
-  background: #243045;
-  border: 2px solid #0d131f;
-  color: var(--text-bright);
-  font-family: var(--font-pixel);
-  font-size: 13px;
-  cursor: pointer;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.zone-step-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+  min-width: 0;
+  padding: 0 6px;
 }
 
 .hud-world-track {
   position: relative;
-  height: 10px;
-  background: #101624;
-  border: 2px solid #495d75;
+  width: 100%;
+  height: 12px;
+  background: #0e1422;
+  border: 2px solid #4a5e78;
 }
 
 .hud-world-fill {
@@ -1743,11 +1637,11 @@ body,
 .hud-track-dot {
   position: absolute;
   top: 50%;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   transform: translate(-50%, -50%);
   background: #33445c;
-  border: 2px solid #0d131f;
+  border: 2px solid #090e18;
   cursor: pointer;
   padding: 0;
 }
@@ -1757,22 +1651,11 @@ body,
   box-shadow: 0 0 8px var(--gold-bright);
 }
 
-.hud-hint-text {
-  font-family: var(--font-body);
-  font-size: 10.5px;
-  color: var(--text-muted);
-  text-align: center;
-}
-
 /* ==========================================================================
    TABLET & COMPACT LAPTOP (<= 1024px)
    ========================================================================== */
 
 @media (max-width: 1024px) {
-  .hud-player-role {
-    display: none;
-  }
-
   .npc-speech-bubble {
     display: none;
   }
@@ -1795,17 +1678,16 @@ body,
 }
 
 /* ==========================================================================
-   MOBILE PORTRAIT & SMALL SCREENS (<= 768px)
+   MOBILE PORTRAIT (<= 768px)
    ========================================================================== */
 
 @media (max-width: 768px) {
   :root {
-    --hud-top-safe: 108px;
-    --ground-height: 158px;
-    --scene-band: 106px;
+    --hud-top-safe: 112px;
+    --ground-height: 196px;
+    --scene-band: 112px;
   }
 
-  /* Clean 2-row Top HUD: Row 1 = Portrait + Name + HP + SFX, Row 2 = 4-col Zone Bar */
   .rpg-hud-top {
     top: 8px;
     left: 10px;
@@ -1825,12 +1707,12 @@ body,
   }
 
   .hud-portrait-slot {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
   }
 
   .hud-portrait-sprite {
-    transform: scale(0.84);
+    transform: scale(0.88);
   }
 
   .hud-status-meta {
@@ -1839,24 +1721,23 @@ body,
   }
 
   .hud-player-name {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .hud-hp-wrap {
     width: 100%;
-    max-width: 160px;
+    max-width: 150px;
     height: 15px;
   }
 
-  .hud-sfx-desktop,
-  .zone-label-desktop {
+  .hud-sfx-desktop {
     display: none;
   }
 
   .hud-sfx-mobile {
     display: inline-flex;
-    padding: 4px 8px;
-    font-size: 11px;
+    padding: 5px 9px;
+    font-size: 13px;
   }
 
   .hud-nav-card {
@@ -1871,58 +1752,57 @@ body,
   }
 
   .hud-zone-btn {
-    padding: 5px 4px;
-    font-size: 11px;
+    padding: 6px 4px;
+    font-size: 13px;
     gap: 4px;
   }
 
-  .zone-label-mobile {
-    display: inline;
-  }
-
-  /* Clean 2-row Mobile Bottom Dock: Progress on top, 50/50 Move Left & Move Right below */
   .rpg-hud-bottom {
     left: 10px;
     right: 10px;
-    bottom: 8px;
+    bottom: 10px;
   }
 
   .hud-controls-dock {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     grid-template-areas:
-      'progress progress'
-      'left right';
+      'progress progress progress'
+      'left jump right';
     gap: 7px;
     padding: 7px 8px;
   }
 
   .hud-progress-center {
     grid-area: progress;
+    padding: 0;
   }
 
   .move-btn-left {
     grid-area: left;
   }
 
+  .jump-btn {
+    grid-area: jump;
+  }
+
   .move-btn-right {
     grid-area: right;
   }
 
-  .move-btn {
+  .move-btn,
+  .jump-btn {
     min-width: 0;
     width: 100%;
-    padding: 9px 8px;
-    font-size: 13px;
+    padding: 9px 6px;
+    font-size: 14px;
   }
 
-  .move-kbd,
-  .hud-hint-text {
+  .move-kbd {
     display: none;
   }
 
-  /* Tighter panels & crisp scaled ground sprites on mobile */
   .colosseus-panel {
-    padding: 10px 11px;
+    padding: 11px 12px;
     border-width: 8px;
     border-image-width: 8px;
   }
@@ -1935,53 +1815,28 @@ body,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .prop-edge-decor {
-    display: none;
-  }
-
   .traveler {
-    bottom: calc(var(--ground-height) - 34px);
-    transform: translateX(-50%) scale(0.82);
+    transform: translateX(-50%) scale(0.84);
   }
 
-  .prop-anvil-btn {
-    left: calc(50% - 14px);
-    transform: scale(0.84);
-    transform-origin: center bottom;
-  }
-
-  .prop-blacksmith-btn {
-    left: calc(50% + 56px);
-    transform: scale(0.84);
-    transform-origin: center bottom;
-  }
-
-  .prop-wooden-board {
-    left: calc(50% + 4px);
-    transform: scale(0.84);
-    transform-origin: center bottom;
-  }
-
+  .prop-anvil-btn,
+  .prop-blacksmith-btn,
+  .prop-questboard-btn,
   .prop-campfire-wrap {
-    left: calc(50% + 16px);
-    transform: scale(0.86);
+    transform: scale(0.84);
     transform-origin: center bottom;
   }
 }
 
-/* Short landscape laptops (e.g. 1280x720 or 1366x768) */
+/* Short landscape screens (1280x720) */
 @media (max-height: 760px) and (min-width: 769px) {
   :root {
-    --hud-top-safe: 72px;
-    --ground-height: 132px;
-    --scene-band: 112px;
+    --hud-top-safe: 74px;
+    --ground-height: 192px;
+    --scene-band: 122px;
   }
 
   .colosseus-panel {
-    padding: 10px 14px;
-  }
-
-  .hero-title {
-    font-size: 28px;
+    padding: 12px 16px;
   }
 }

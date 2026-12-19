@@ -3,6 +3,7 @@ import {
   PROFILE,
   QUEST_PROJECTS,
   SKILL_SLOTS,
+  WORLD_TORCHES,
   ZONES,
   type SkillSlot,
   type ZoneId,
@@ -10,11 +11,12 @@ import {
 import { sfx } from '../audio/sfx';
 
 interface WorldZonesProps {
-  activeZoneId: ZoneId;
+  travelerX: number;
+  litTorches: ReadonlySet<number>;
   onJumpToZone: (zoneId: ZoneId) => void;
 }
 
-export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
+export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesProps) {
   const [selectedSkill, setSelectedSkill] = useState<SkillSlot>(SKILL_SLOTS[0]);
   const [blacksmithIdx, setBlacksmithIdx] = useState(0);
   const [anvilSpark, setAnvilSpark] = useState(false);
@@ -24,6 +26,12 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
   const flagshipQuest = QUEST_PROJECTS.find((p) => p.rank === 'FLAGSHIP')!;
   const secondaryQuest = QUEST_PROJECTS.find((p) => p.rank === 'SECONDARY')!;
   const guildQuests = QUEST_PROJECTS.filter((p) => p.rank === 'GUILD');
+
+  // Proximity-triggered visibility: panels smoothly reveal when Traveler walks close!
+  const nearSpawn = Math.abs(travelerX - spawnZone.centerX) <= spawnZone.revealRadius;
+  const nearForge = Math.abs(travelerX - forgeZone.centerX) <= forgeZone.revealRadius;
+  const nearQuests = Math.abs(travelerX - questZone.centerX) <= questZone.revealRadius;
+  const nearCampfire = Math.abs(travelerX - campfireZone.centerX) <= campfireZone.revealRadius;
 
   const handleAnvilClick = () => {
     sfx.play('anvil');
@@ -44,29 +52,43 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
   return (
     <div className="world-zones-layer">
       {/* ============================================================
-          ZONE 1: SPAWN CAMP
+          WORLD TORCHES: Start OFF (Frame 5) -> Ignite ON (Frames 0-4) when approached
+          ============================================================ */}
+      <div className="world-torches-layer" aria-hidden="true">
+        {WORLD_TORCHES.map((torch) => {
+          const isLit = litTorches.has(torch.id);
+          return (
+            <div
+              key={torch.id}
+              className={`world-torch-post ${isLit ? 'is-lit' : 'is-unlit'}`}
+              style={{ left: `${torch.x}px` }}
+            >
+              {isLit && <div className="torch-light-aura" />}
+              <div className="torch-sprite-clip">
+                <div
+                  className={`torch-sprite pixel-art ${isLit ? 'anim-torch-on' : 'torch-off'}`}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ============================================================
+          ZONE 1: SPAWN — Minimal Hero Banner
           ============================================================ */}
       <section
-        className={`world-zone zone-spawn ${activeZoneId === 'spawn' ? 'is-focused' : ''}`}
+        className={`world-zone zone-spawn ${nearSpawn ? 'is-revealed' : 'is-hidden'}`}
         style={{ left: `${spawnZone.centerX}px` }}
-        aria-label="Spawn Camp"
+        aria-label="Spawn"
       >
         <div className="zone-panel-stage">
           <div className="colosseus-panel hero-panel">
-            <div className="panel-kicker-row">
-              <span className="rank-chip chip-cyan">PORTFOLIO 2026 · COLOSSEUS EDITION</span>
-              <span className="zone-tag">ZONE 01 · SPAWN CAMP</span>
-            </div>
-
-            <div className="hero-title-block">
-              <h1 className="hero-title">
-                {PROFILE.handle.toUpperCase()}{' '}
-                <span className="hero-subname">// {PROFILE.fullName}</span>
-              </h1>
-              <p className="hero-role-line">{PROFILE.title}</p>
-            </div>
-
-            <p className="hero-bio">{PROFILE.bio}</p>
+            <h1 className="hero-title">
+              {PROFILE.handle.toUpperCase()}{' '}
+              <span className="hero-subname">· {PROFILE.fullName}</span>
+            </h1>
+            <p className="hero-role-line">{PROFILE.title}</p>
 
             <div className="hero-cta-row">
               <button
@@ -83,24 +105,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                   alt=""
                   className="btn-item-icon pixel-art"
                 />
-                <span>ENTER THE FORGE ▶</span>
-              </button>
-
-              <button
-                type="button"
-                className="pixel-btn pixel-btn-gold"
-                onMouseEnter={() => sfx.play('hover')}
-                onClick={() => {
-                  sfx.play('click');
-                  onJumpToZone('quests');
-                }}
-              >
-                <img
-                  src="./assets/colosseus/items/GoldCoin.png"
-                  alt=""
-                  className="btn-item-icon pixel-art"
-                />
-                <span>QUEST BOARD</span>
+                <span>EXPLORE ▶</span>
               </button>
 
               <a
@@ -117,60 +122,27 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
           </div>
         </div>
 
-        {/* Ground Props centered around Spawn Camp */}
         <div className="zone-props-row">
           <img
-            src="./assets/colosseus/env/Tree1.png"
-            alt=""
-            className="prop-tree prop-tree-lg prop-edge-decor pixel-art"
-            style={{ left: 'calc(50% - 340px)' }}
-            draggable={false}
-          />
-          <div
-            className="prop-torch anim-torch pixel-art"
-            style={{ left: 'calc(50% - 175px)' }}
-            aria-hidden="true"
-          />
-          <img
-            src="./assets/colosseus/env/Barrel.png"
-            alt=""
-            className="prop-barrel prop-edge-decor pixel-art"
-            style={{ left: 'calc(50% - 115px)' }}
-            draggable={false}
-          />
-          <img
             src="./assets/cc0/signpost32px.png"
-            alt="Signpost pointing to Blacksmith Forge"
+            alt="Signpost"
             className="prop-signpost pixel-art"
-            style={{ left: 'calc(50% + 95px)' }}
-            draggable={false}
-          />
-          <img
-            src="./assets/colosseus/env/Tree2.png"
-            alt=""
-            className="prop-tree prop-tree-tall prop-edge-decor pixel-art"
-            style={{ left: 'calc(50% + 220px)' }}
             draggable={false}
           />
         </div>
       </section>
 
       {/* ============================================================
-          ZONE 2: BLACKSMITH FORGE
-          Strictly: 1 Anvil + 1 Blacksmith NPC + Andrew's Character Stats
+          ZONE 2: BLACKSMITH FORGE — Side-View Anvil + 1 Blacksmith NPC
+          Character Stats auto-reveal when walking close
           ============================================================ */}
       <section
-        className={`world-zone zone-blacksmith ${activeZoneId === 'blacksmith' ? 'is-focused' : ''}`}
+        className={`world-zone zone-blacksmith ${nearForge ? 'is-revealed' : 'is-hidden'}`}
         style={{ left: `${forgeZone.centerX}px` }}
-        aria-label="Blacksmith Forge and Character Stats"
+        aria-label="Blacksmith Forge"
       >
         <div className="zone-panel-stage">
           <div className="colosseus-panel stats-panel">
-            <div className="panel-kicker-row">
-              <span className="rank-chip chip-ember">CHARACTER SHEET · BLACKSMITH FORGE</span>
-              <span className="zone-tag">ZONE 02 · {PROFILE.location.toUpperCase()}</span>
-            </div>
-
             <div className="stats-grid">
               <div className="stats-profile-col">
                 <div className="stats-identity-head">
@@ -186,35 +158,20 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                 </div>
 
                 <div className="stats-edu-box">
-                  <div className="stat-row">
-                    <span className="stat-key">GUILD</span>
-                    <span className="stat-val">{PROFILE.guild}</span>
-                  </div>
-                  <div className="stat-row">
-                    <span className="stat-key">MAJOR</span>
-                    <span className="stat-val">{PROFILE.major}</span>
-                  </div>
-                  <div className="stat-row">
-                    <span className="stat-key">TERM</span>
-                    <span className="stat-val">{PROFILE.educationPeriod}</span>
-                  </div>
+                  <div className="stat-val">{PROFILE.guild}</div>
+                  <div className="stat-muted">{PROFILE.location}</div>
                 </div>
 
                 <div className="stats-pillars">
                   {PROFILE.pillars.map((pillar) => (
                     <span key={pillar} className="pillar-pill">
-                      ◆ {pillar}
+                      {pillar}
                     </span>
                   ))}
                 </div>
               </div>
 
               <div className="stats-armory-col">
-                <div className="armory-header">
-                  <span>EQUIPPED SKILLS</span>
-                  <span className="armory-hint">TAP SLOT TO INSPECT</span>
-                </div>
-
                 <div className="skill-slots-grid">
                   {SKILL_SLOTS.map((slot) => {
                     const isSelected = slot.id === selectedSkill.id;
@@ -222,7 +179,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                       <button
                         key={slot.id}
                         type="button"
-                        className={`skill-slot-btn ${isSelected ? 'is-selected' : ''} tier-${slot.tier.toLowerCase()}`}
+                        className={`skill-slot-btn ${isSelected ? 'is-selected' : ''}`}
                         onMouseEnter={() => {
                           sfx.play('hover');
                           setSelectedSkill(slot);
@@ -236,7 +193,6 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                           <img src={slot.icon} alt={slot.name} className="slot-item-icon pixel-art" />
                         </div>
                         <span className="slot-short-name">{slot.name}</span>
-                        <span className="slot-lv-tag">LV.{slot.level}</span>
                       </button>
                     );
                   })}
@@ -246,7 +202,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                   <div className="skill-inspect-head">
                     <strong>{selectedSkill.name}</strong>
                     <span className={`tier-badge tier-${selectedSkill.tier.toLowerCase()}`}>
-                      {selectedSkill.tier} · {selectedSkill.level}%
+                      LV.{selectedSkill.level}
                     </span>
                   </div>
                   <p className="skill-inspect-desc">{selectedSkill.detail}</p>
@@ -256,7 +212,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
           </div>
         </div>
 
-        {/* Ground Props for Blacksmith Forge: Strictly 1 Anvil + 1 Blacksmith NPC */}
+        {/* Ground Props: Strictly 1 Side-View Anvil + 1 Blacksmith NPC (uniform 4x scale) */}
         <div className="zone-props-row">
           <div className="forge-glow" aria-hidden="true" />
 
@@ -265,11 +221,15 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
             className={`prop-anvil-btn ${anvilSpark ? 'is-struck' : ''}`}
             onClick={handleAnvilClick}
             onMouseEnter={() => sfx.play('hover')}
-            title="Click to strike the Anvil!"
+            title="Strike Anvil"
           >
-            {anvilSpark && <span className="anvil-spark-burst" aria-hidden="true">✦ CLANG! ✦</span>}
-            <div className="prop-anvil-crop pixel-art" aria-label="Blacksmith Anvil" />
-            <span className="prop-caption">ANVIL</span>
+            {anvilSpark && <span className="anvil-spark-burst" aria-hidden="true">✦ CLANG!</span>}
+            <img
+              src="./assets/custom/side-anvil.png"
+              alt="Side-view Blacksmith Anvil"
+              className="prop-side-anvil pixel-art"
+              draggable={false}
+            />
           </button>
 
           <button
@@ -277,47 +237,40 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
             className="prop-blacksmith-btn"
             onClick={handleAnvilClick}
             onMouseEnter={() => sfx.play('hover')}
-            title="Talk to Blacksmith"
+            title="Blacksmith"
           >
-            <div className="npc-speech-bubble">
-              {PROFILE.blacksmithLines[blacksmithIdx]}
-            </div>
+            {nearForge && (
+              <div className="npc-speech-bubble">
+                {PROFILE.blacksmithLines[blacksmithIdx]}
+              </div>
+            )}
             <div className="prop-blacksmith-clip">
               <div className="prop-blacksmith-sprite anim-npc-idle pixel-art" aria-hidden="true" />
             </div>
-            <span className="prop-caption">BLACKSMITH</span>
           </button>
         </div>
       </section>
 
       {/* ============================================================
-          ZONE 3: QUEST BOARD
-          Colosseus Online (Flagship TOP) + DynamicRust (BELOW) + Guild Quests
+          ZONE 3: QUEST BOARD — Auto-reveals ONLY when Traveler walks near!
+          Colosseus Online (TOP) + DynamicRust (BELOW) + Guild Quests
           ============================================================ */}
       <section
-        className={`world-zone zone-quests ${activeZoneId === 'quests' ? 'is-focused' : ''}`}
+        className={`world-zone zone-quests ${nearQuests ? 'is-revealed' : 'is-hidden'}`}
         style={{ left: `${questZone.centerX}px` }}
-        aria-label="Quest Board — Projects"
+        aria-label="Quest Board"
       >
         <div className="zone-panel-stage">
           <div className="colosseus-panel quest-board-panel">
-            <div className="panel-kicker-row">
-              <span className="rank-chip chip-gold">GUILD QUEST BOARD · SHIPPED REALMS</span>
-              <span className="zone-tag">ZONE 03 · PROJECTS</span>
-            </div>
-
             <div className="quest-stack">
-              {/* TOP: FLAGSHIP SHOWCASE — COLOSSEUS ONLINE */}
+              {/* TOP: COLOSSEUS ONLINE */}
               <article className="quest-card quest-card-flagship">
                 <div className="quest-flagship-main">
                   <div className="quest-card-top">
                     <div className="quest-title-group">
                       <img src={flagshipQuest.icon} alt="" className="quest-icon pixel-art" />
                       <div>
-                        <div className="quest-badges-row">
-                          <span className="rank-chip chip-cyan">{flagshipQuest.rankBadge}</span>
-                          <span className="quest-period">{flagshipQuest.period}</span>
-                        </div>
+                        <span className="rank-chip chip-cyan">{flagshipQuest.badge}</span>
                         <h2 className="quest-title">{flagshipQuest.title}</h2>
                       </div>
                     </div>
@@ -329,7 +282,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                       onMouseEnter={() => sfx.play('hover')}
                       onClick={() => sfx.play('coin')}
                     >
-                      VIEW REPO ↗
+                      REPO ↗
                     </a>
                   </div>
 
@@ -344,25 +297,22 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                   </div>
                 </div>
 
-                {/* Live SlimeKing boss preview from Colosseus Online */}
-                <div className="quest-boss-showcase" title="SlimeKing Boss sprite directly from Colosseus Online">
+                {/* Unclipped SlimeKing sprite preview */}
+                <div className="quest-boss-showcase" title="SlimeKing — Colosseus Online">
                   <div className="boss-sprite-stage">
                     <div className="slimeking-sprite anim-slimeking pixel-art" aria-hidden="true" />
                   </div>
-                  <span className="boss-label">LIVE · SLIME KING</span>
+                  <span className="boss-label">SLIME KING</span>
                 </div>
               </article>
 
-              {/* DIRECTLY BELOW: SECONDARY SHOWCASE — DYNAMICRUST */}
+              {/* BELOW: DYNAMICRUST */}
               <article className="quest-card quest-card-secondary">
                 <div className="quest-card-top">
                   <div className="quest-title-group">
                     <img src={secondaryQuest.icon} alt="" className="quest-icon pixel-art" />
                     <div>
-                      <div className="quest-badges-row">
-                        <span className="rank-chip chip-ember">{secondaryQuest.rankBadge}</span>
-                        <span className="quest-period">{secondaryQuest.period}</span>
-                      </div>
+                      <span className="rank-chip chip-ember">{secondaryQuest.badge}</span>
                       <h3 className="quest-title">{secondaryQuest.title}</h3>
                     </div>
                   </div>
@@ -374,7 +324,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                     onMouseEnter={() => sfx.play('hover')}
                     onClick={() => sfx.play('coin')}
                   >
-                    VIEW REPO ↗
+                    REPO ↗
                   </a>
                 </div>
 
@@ -389,16 +339,13 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                 </div>
               </article>
 
-              {/* COMPACT ROW BELOW: ADDITIONAL GUILD QUESTS */}
+              {/* COMPACT ROW: AndrewSport & VinDining */}
               <div className="quest-guild-row">
                 {guildQuests.map((q) => (
                   <article key={q.id} className="quest-card quest-card-compact">
                     <div className="quest-compact-head">
                       <img src={q.icon} alt="" className="quest-icon-sm pixel-art" />
-                      <div className="quest-compact-titles">
-                        <h4>{q.title}</h4>
-                        <span className="quest-period">{q.period}</span>
-                      </div>
+                      <h4>{q.title}</h4>
                       <a
                         href={q.repoUrl}
                         target="_blank"
@@ -410,14 +357,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                         REPO ↗
                       </a>
                     </div>
-                    <p className="quest-compact-desc">{q.tagline}</p>
-                    <div className="quest-tech-list">
-                      {q.tech.slice(0, 4).map((t) => (
-                        <span key={t} className="tech-chip">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
+                    <p className="quest-compact-desc">{q.description}</p>
                   </article>
                 ))}
               </div>
@@ -425,60 +365,39 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
           </div>
         </div>
 
-        {/* Ground Props for Quest Board */}
+        {/* Pixel-Art Wooden Quest Board Prop (uniform 4x scale) */}
         <div className="zone-props-row">
-          <div
-            className="prop-torch anim-torch prop-edge-decor pixel-art"
-            style={{ left: 'calc(50% - 210px)' }}
-            aria-hidden="true"
-          />
-          <div className="prop-wooden-board" aria-hidden="true">
-            <div className="board-roof" />
-            <div className="board-face">
-              <span className="board-note note-1" />
-              <span className="board-note note-2" />
-              <span className="board-note note-3" />
-            </div>
-            <div className="board-legs" />
-            <span className="prop-caption">QUEST BOARD</span>
-          </div>
-          <img
-            src="./assets/colosseus/env/Barrel.png"
-            alt=""
-            className="prop-barrel prop-edge-decor pixel-art"
-            style={{ left: 'calc(50% + 145px)' }}
-            draggable={false}
-          />
-          <div
-            className="prop-torch anim-torch prop-edge-decor pixel-art"
-            style={{ left: 'calc(50% + 215px)' }}
-            aria-hidden="true"
-          />
+          <button
+            type="button"
+            className="prop-questboard-btn"
+            onClick={() => {
+              sfx.play('click');
+              onJumpToZone('quests');
+            }}
+            title="Walk closer to open Quest Board"
+          >
+            {!nearQuests && <span className="proximity-marker">! QUESTS</span>}
+            <img
+              src="./assets/custom/quest-board.png"
+              alt="Wooden Quest Board"
+              className="prop-questboard-img pixel-art"
+              draggable={false}
+            />
+          </button>
         </div>
       </section>
 
       {/* ============================================================
-          ZONE 4: CAMPFIRE
+          ZONE 4: CAMPFIRE — Contact & CV (auto-reveals near campfire)
           ============================================================ */}
       <section
-        className={`world-zone zone-campfire ${activeZoneId === 'campfire' ? 'is-focused' : ''}`}
+        className={`world-zone zone-campfire ${nearCampfire ? 'is-revealed' : 'is-hidden'}`}
         style={{ left: `${campfireZone.centerX}px` }}
-        aria-label="Campfire — Contact and Credits"
+        aria-label="Campfire"
       >
         <div className="zone-panel-stage">
           <div className="colosseus-panel campfire-panel">
-            <div className="panel-kicker-row">
-              <span className="rank-chip chip-ember">CAMPFIRE REST · OPEN FOR INTERNSHIP &amp; COLLAB</span>
-              <span className="zone-tag">ZONE 04 · CONTACT</span>
-            </div>
-
-            <h2 className="panel-heading campfire-heading">
-              REST BY THE FIRE — LET&apos;S BUILD YOUR NEXT WORLD
-            </h2>
-            <p className="campfire-copy">
-              Looking for a Backend Intern, Unity Gameplay Developer, or Rust Systems Builder?
-              Drop a message or inspect my resume below.
-            </p>
+            <h2 className="panel-heading campfire-heading">CONTACT &amp; CV</h2>
 
             <div className="contact-actions-grid">
               <button
@@ -500,7 +419,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                 onClick={() => sfx.play('upgrade')}
               >
                 <img src="./assets/colosseus/items/GreatPotion.png" alt="" className="btn-item-icon pixel-art" />
-                <span>OPEN / DOWNLOAD CV (PDF)</span>
+                <span>CV (PDF) ↗</span>
               </a>
 
               <a
@@ -522,7 +441,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                 onMouseEnter={() => sfx.play('hover')}
                 onClick={() => sfx.play('click')}
               >
-                LINKEDIN · nguyenquyenwork ↗
+                LINKEDIN ↗
               </a>
             </div>
 
@@ -536,30 +455,26 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                   onJumpToZone('spawn');
                 }}
               >
-                ◀ WALK BACK TO SPAWN
+                ◀ SPAWN
               </button>
               <p className="credits-line">
-                Font: <strong>BoldPixels by YukiPixels</strong> (CC BY-SA 4.0) · Sprites, UI &amp; SFX:{' '}
-                <strong>Colosseus Online</strong> · Dusk Sky &amp; Campfire: OpenGameArt (CC0)
+                Font: <strong>BoldPixels by YukiPixels</strong> (CC BY-SA 4.0) · Art &amp; SFX:{' '}
+                <strong>Colosseus Online</strong>
               </p>
             </div>
           </div>
         </div>
 
-        {/* Ground Props for Campfire */}
+        {/* Ground Props: Animated 4x Campfire + Pile of Wood */}
         <div className="zone-props-row">
-          <div className="campfire-warm-aura" aria-hidden="true" />
-          <img
-            src="./assets/colosseus/env/PileOfWood.png"
-            alt=""
-            className="prop-woodpile prop-edge-decor pixel-art"
-            style={{ left: 'calc(50% - 210px)' }}
-            draggable={false}
-          />
+          <div className={`campfire-warm-aura ${nearCampfire ? 'is-bright' : ''}`} aria-hidden="true" />
           <div
             className="prop-campfire-wrap"
-            onClick={() => sfx.play('notify')}
-            title="Cozy Campfire"
+            onClick={() => {
+              sfx.play('notify');
+              onJumpToZone('campfire');
+            }}
+            title="Campfire"
           >
             <div className="campfire-embers" aria-hidden="true">
               <span className="ember e1" />
@@ -568,22 +483,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
               <span className="ember e4" />
             </div>
             <div className="prop-campfire anim-campfire pixel-art" aria-label="Animated Pixel Campfire" />
-            <span className="prop-caption">CAMPFIRE</span>
           </div>
-          <img
-            src="./assets/colosseus/env/Lantern.png"
-            alt=""
-            className="prop-lantern prop-edge-decor pixel-art"
-            style={{ left: 'calc(50% + 145px)' }}
-            draggable={false}
-          />
-          <img
-            src="./assets/colosseus/env/Tree3.png"
-            alt=""
-            className="prop-tree prop-tree-lg prop-edge-decor pixel-art"
-            style={{ left: 'calc(50% + 225px)' }}
-            draggable={false}
-          />
         </div>
       </section>
     </div>
