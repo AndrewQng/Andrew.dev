@@ -297,6 +297,8 @@ body,
 
 /* ==========================================================================
    TRAVELER (Colosseus Hero @ 4x + Diamond Sword @ 4x BEHIND shoulder + Jump!)
+   Exact grass contact: boots sit flush in grass turf at ground-height - 10px
+   Exact Walk Down Forward.anim keyframes: Player_10 -> 11 -> 12 -> 10 -> 13 -> 12
    ========================================================================== */
 
 .traveler {
@@ -319,7 +321,7 @@ body,
 
 .traveler-nametag {
   position: absolute;
-  top: -12px;
+  top: 2px;
   left: 50%;
   transform: translateX(-50%);
   padding: 2px 9px;
@@ -344,41 +346,41 @@ body,
   transform: scaleX(-1);
 }
 
-/* Ground shadow stays pinned to grass while jumping */
+/* Ground shadow stays pinned directly under boots on the grass */
 .traveler-shadow {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  bottom: -10px;
   width: 60px;
   height: 28px;
   z-index: 0;
 }
 
 /* z-index 1: Diamond Sword at EXACT 4x scale (128x128, matching 16 PPU Player!)
-   Layered BEHIND the hero body so the greatsword rests diagonally on the shoulder! */
+   Verified against sword-preview.png Candidate B: hilt at hand/cloak, blade leaning over back shoulder */
 .traveler-sword-anchor {
   position: absolute;
-  left: -26px;
-  top: -34px;
+  left: -18px;
+  top: -4px;
   width: 128px;
   height: 128px;
   z-index: 1;
   transform-origin: 50% 50%;
-  transform: rotate(-82deg);
-  filter: drop-shadow(0 0 8px rgba(78, 242, 255, 0.5));
+  transform: rotate(-104deg);
+  filter: drop-shadow(0 0 8px rgba(78, 242, 255, 0.45));
 }
 
 .traveler.is-idle .traveler-sword-anchor {
-  animation: sword-shoulder-idle 0.72s steps(3) infinite;
+  animation: sword-shoulder-idle 0.75s steps(3) infinite;
 }
 
 .traveler.is-walking .traveler-sword-anchor {
-  animation: sword-shoulder-walk 0.44s steps(4) infinite;
+  animation: sword-shoulder-walk 0.66s steps(6) infinite;
 }
 
 .traveler.is-airborne .traveler-sword-anchor {
   animation: none;
-  transform: rotate(-92deg) translateY(-4px);
+  transform: rotate(-112deg) translateY(-4px);
 }
 
 .traveler-diamond-sword {
@@ -387,21 +389,21 @@ body,
   display: block;
 }
 
-/* z-index 2: Cloaked Hero tightly cropped to opaque pixels (52x72 @ 4x) */
+/* z-index 2: Cloaked Hero tightly cropped so boots sit at EXACT bottom: 0px of rig! */
 .traveler-body-clip {
   position: absolute;
   left: 16px;
-  bottom: 8px;
+  bottom: 0px;
   width: 96px;
-  height: 96px;
+  height: 88px;
   overflow: hidden;
   z-index: 2;
 }
 
 .traveler-body {
   position: relative;
-  left: -80px;
-  top: -42px;
+  left: -78px;
+  top: -44px;
   width: 256px;
   height: 256px;
   background-image: var(--img-player);
@@ -410,11 +412,11 @@ body,
 }
 
 .anim-player-idle {
-  animation: player-idle-down 0.72s steps(3) infinite;
+  animation: player-idle-down 0.75s steps(3) infinite;
 }
 
 .anim-player-walk {
-  animation: player-walk-down 0.44s steps(4) infinite;
+  animation: player-walk-down 0.66s steps(1, end) infinite;
 }
 
 @keyframes player-idle-down {
@@ -426,40 +428,56 @@ body,
   }
 }
 
+/* Exact Colosseus Online Walk Down Forward.anim: Player_10 -> 11 -> 12 -> 10 -> 13 -> 12 */
 @keyframes player-walk-down {
-  from {
-    background-position: 0px -768px;
+  0% {
+    background-position: -1024px -256px; /* Player_10 */
   }
-  to {
-    background-position: -1024px -768px;
+  17.8% {
+    background-position: -1280px -256px; /* Player_11 */
+  }
+  33.3% {
+    background-position: 0px -512px; /* Player_12 */
+  }
+  48.9% {
+    background-position: -1024px -256px; /* Player_10 */
+  }
+  66.7% {
+    background-position: -256px -512px; /* Player_13 */
+  }
+  82.2% {
+    background-position: 0px -512px; /* Player_12 */
+  }
+  100% {
+    background-position: -1024px -256px; /* Player_10 */
   }
 }
 
 @keyframes sword-shoulder-idle {
   0%,
   100% {
-    transform: rotate(-82deg) translateY(0px);
+    transform: rotate(-104deg) translateY(0px);
   }
   50% {
-    transform: rotate(-79deg) translateY(2px);
+    transform: rotate(-101deg) translateY(2px);
   }
 }
 
 @keyframes sword-shoulder-walk {
   0% {
-    transform: rotate(-85deg) translateY(0px);
+    transform: rotate(-106deg) translateY(0px);
   }
   25% {
-    transform: rotate(-77deg) translateY(-3px);
+    transform: rotate(-100deg) translateY(-3px);
   }
   50% {
-    transform: rotate(-83deg) translateY(2px);
+    transform: rotate(-105deg) translateY(2px);
   }
   75% {
-    transform: rotate(-78deg) translateY(-2px);
+    transform: rotate(-101deg) translateY(-2px);
   }
   100% {
-    transform: rotate(-85deg) translateY(0px);
+    transform: rotate(-106deg) translateY(0px);
   }
 }
 
@@ -477,7 +495,7 @@ body,
 .world-zone {
   position: absolute;
   top: var(--hud-top-safe);
-  bottom: calc(var(--ground-height) - 8px);
+  bottom: calc(var(--ground-height) - 10px);
   transform: translateX(-50%);
   width: min(var(--zone-max-w, 820px), calc(100vw - 24px));
   display: flex;

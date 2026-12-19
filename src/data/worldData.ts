@@ -53,7 +53,7 @@ export const ZONES: ZoneDef[] = [
     revealRadius: 340,
     startX: 0,
     endX: 1710,
-    icon: './assets/colosseus/items/DiamondSword.png',
+    icon: './assets/custom/icon-spawn.png',
   },
   {
     id: 'blacksmith',
@@ -77,7 +77,7 @@ export const ZONES: ZoneDef[] = [
     revealRadius: 340,
     startX: 3210,
     endX: 4710,
-    icon: './assets/colosseus/items/GoldCoin.png',
+    icon: './assets/custom/icon-quest.png',
   },
   {
     id: 'campfire',
@@ -89,7 +89,7 @@ export const ZONES: ZoneDef[] = [
     revealRadius: 340,
     startX: 4710,
     endX: WORLD_WIDTH,
-    icon: './assets/colosseus/items/GreatPotion.png',
+    icon: './assets/custom/icon-fire.png',
   },
 ];
 
@@ -147,7 +147,7 @@ export const SKILL_SLOTS: SkillSlot[] = [
     name: 'Rust Native',
     tier: 'DIAMOND',
     level: 86,
-    icon: './assets/colosseus/items/ElixirOfWrath.png',
+    icon: './assets/custom/icon-rust.png',
     detail: 'Zero-bloat native desktop apps, 0% idle CPU, 240-360Hz+.',
   },
   {
@@ -197,7 +197,7 @@ export const QUEST_PROJECTS: QuestProject[] = [
       '100% Pure Native Rust Liquid Glass Dynamic Island for Win/macOS/Linux — Live Lyrics, 0% Idle CPU, 360Hz+.',
     tech: ['Rust', 'Native UI', '0% Idle CPU', '360Hz+'],
     repoUrl: 'https://github.com/AndrewQng/DynamicRust',
-    icon: './assets/colosseus/items/FrostCharm.png',
+    icon: './assets/custom/icon-rust.png',
   },
   {
     id: 'andrew-sport',
@@ -207,7 +207,7 @@ export const QUEST_PROJECTS: QuestProject[] = [
     description: 'Spring Boot 3 + MongoDB + React e-commerce with JWT, OTP & AI Chatbot.',
     tech: ['Java 17', 'Spring Boot', 'MongoDB', 'React'],
     repoUrl: 'https://github.com/AndrewQng/AndrewSport-Web-E-commerce',
-    icon: './assets/colosseus/items/CopperSword.png',
+    icon: './assets/custom/icon-quest.png',
   },
   {
     id: 'vindining',
@@ -217,6 +217,6 @@ export const QUEST_PROJECTS: QuestProject[] = [
     description: 'Fine dining restaurant & reservation platform built with C# / .NET.',
     tech: ['C#', '.NET', 'Clean Arch'],
     repoUrl: 'https://github.com/AndrewQng/VinDining',
-    icon: './assets/colosseus/items/TitanGrip.png',
+    icon: './assets/custom/icon-spawn.png',
   },
 ];

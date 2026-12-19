@@ -406,7 +406,7 @@ export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesPr
                 onMouseEnter={() => sfx.play('hover')}
                 onClick={handleCopyEmail}
               >
-                <img src="./assets/colosseus/items/GoldCoin.png" alt="" className="btn-item-icon pixel-art" />
+                <img src="./assets/custom/icon-mail.png" alt="" className="btn-item-icon pixel-art" />
                 <span>{copiedEmail ? 'EMAIL COPIED!' : PROFILE.contact.email}</span>
               </button>
 
@@ -418,7 +418,7 @@ export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesPr
                 onMouseEnter={() => sfx.play('hover')}
                 onClick={() => sfx.play('upgrade')}
               >
-                <img src="./assets/colosseus/items/GreatPotion.png" alt="" className="btn-item-icon pixel-art" />
+                <img src="./assets/custom/icon-cv.png" alt="" className="btn-item-icon pixel-art" />
                 <span>CV (PDF) ↗</span>
               </a>
 
