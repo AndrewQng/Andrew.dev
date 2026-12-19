@@ -29,9 +29,8 @@ export function RpgHud({
 
   return (
     <>
-      {/* TOP HUD BAR: Corner-anchored, center-clear */}
+      {/* TOP HUD BAR: Responsive corner-anchored on desktop, clean 2-row bar on mobile */}
       <header className="rpg-hud-top">
-        {/* Top-Left: Character Portrait + Name + HP Bar */}
         <div className="hud-card hud-status-card">
           <div className="hud-portrait-slot">
             <div className="hud-portrait-sprite pixel-art" aria-hidden="true" />
@@ -50,9 +49,18 @@ export function RpgHud({
               <span className="hud-hp-label">HP {PROFILE.hp}/100</span>
             </div>
           </div>
+
+          <button
+            type="button"
+            className={`pixel-btn hud-sfx-btn hud-sfx-mobile ${muted ? 'is-muted' : ''}`}
+            onMouseEnter={() => sfx.play('hover')}
+            onClick={onToggleMute}
+            aria-label={muted ? 'Unmute game sound effects' : 'Mute game sound effects'}
+          >
+            {muted ? 'SFX OFF' : 'SFX ON'}
+          </button>
         </div>
 
-        {/* Top-Right: Zone Quick-Jump Nav + SFX Mute */}
         <nav className="hud-card hud-nav-card" aria-label="World Zones">
           <div className="hud-zone-pills">
             {ZONES.map((zone) => {
@@ -69,7 +77,8 @@ export function RpgHud({
                   }}
                 >
                   <img src={zone.icon} alt="" className="hud-zone-icon pixel-art" />
-                  <span>{zone.shortLabel}</span>
+                  <span className="zone-label-desktop">{zone.shortLabel}</span>
+                  <span className="zone-label-mobile">{zone.mobileLabel}</span>
                 </button>
               );
             })}
@@ -77,7 +86,7 @@ export function RpgHud({
 
           <button
             type="button"
-            className={`pixel-btn hud-sfx-btn ${muted ? 'is-muted' : ''}`}
+            className={`pixel-btn hud-sfx-btn hud-sfx-desktop ${muted ? 'is-muted' : ''}`}
             onMouseEnter={() => sfx.play('hover')}
             onClick={onToggleMute}
             aria-label={muted ? 'Unmute game sound effects' : 'Mute game sound effects'}
@@ -88,7 +97,7 @@ export function RpgHud({
         </nav>
       </header>
 
-      {/* BOTTOM MOVEMENT BAR: Persistent Move Left / Move Right + World Progress */}
+      {/* BOTTOM MOVEMENT DOCK */}
       <footer className="rpg-hud-bottom">
         <div className="hud-controls-dock">
           <button
@@ -141,10 +150,16 @@ export function RpgHud({
               </button>
             </div>
 
-            <div className="hud-world-track" role="progressbar" aria-valuenow={Math.round(progressPct)} aria-valuemin={0} aria-valuemax={100}>
+            <div
+              className="hud-world-track"
+              role="progressbar"
+              aria-valuenow={Math.round(progressPct)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
               <div className="hud-world-fill" style={{ width: `${progressPct}%` }} />
               {ZONES.map((z) => {
-                const pct = ((z.x - TRAVELER_MIN_X) / (TRAVELER_MAX_X - TRAVELER_MIN_X)) * 100;
+                const pct = ((z.centerX - TRAVELER_MIN_X) / (TRAVELER_MAX_X - TRAVELER_MIN_X)) * 100;
                 return (
                   <button
                     key={z.id}
@@ -161,7 +176,7 @@ export function RpgHud({
                 );
               })}
             </div>
-            <div className="hud-hint-text">Hold ◀ / ▶ buttons, press A / D, or click the ground to walk</div>
+            <div className="hud-hint-text">Hold ◀ / ▶, press A / D, swipe, or tap road to walk</div>
           </div>
 
           <button

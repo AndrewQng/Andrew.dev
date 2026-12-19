@@ -18,6 +18,7 @@ function injectPublicAssetCssVars(): void {
     '--img-player': assetUrl('./assets/colosseus/sprites/Player.png'),
     '--img-npc1': assetUrl('./assets/colosseus/sprites/NPC1.png'),
     '--img-slimeking': assetUrl('./assets/colosseus/sprites/SlimeKing.png'),
+    '--img-anvil': assetUrl('./assets/colosseus/env/Anvil.png'),
     '--img-torch': assetUrl('./assets/colosseus/env/Torch.png'),
     '--img-campfire': assetUrl('./assets/cc0/campfire_16x16.png'),
     '--img-parallax-bg': assetUrl('./assets/cc0/parallax-mountain-bg.png'),

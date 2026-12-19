@@ -5,7 +5,9 @@ export interface ZoneDef {
   index: number;
   label: string;
   shortLabel: string;
-  x: number;
+  mobileLabel: string;
+  centerX: number;
+  parkOffset: number;
   startX: number;
   endX: number;
   icon: string;
@@ -37,9 +39,9 @@ export interface QuestProject {
   bossPreview?: boolean;
 }
 
-export const WORLD_WIDTH = 5600;
-export const TRAVELER_MIN_X = 260;
-export const TRAVELER_MAX_X = 5280;
+export const WORLD_WIDTH = 6400;
+export const TRAVELER_MIN_X = 640;
+export const TRAVELER_MAX_X = 5760;
 
 export const ZONES: ZoneDef[] = [
   {
@@ -47,9 +49,11 @@ export const ZONES: ZoneDef[] = [
     index: 1,
     label: 'Spawn Camp',
     shortLabel: '1. Spawn',
-    x: 640,
+    mobileLabel: 'Spawn',
+    centerX: 960,
+    parkOffset: 0,
     startX: 0,
-    endX: 1400,
+    endX: 1710,
     icon: './assets/colosseus/items/DiamondSword.png',
     subtitle: 'Press Move Left / Right to explore',
   },
@@ -58,9 +62,11 @@ export const ZONES: ZoneDef[] = [
     index: 2,
     label: 'Blacksmith Forge',
     shortLabel: '2. Forge',
-    x: 1960,
-    startX: 1400,
-    endX: 2800,
+    mobileLabel: 'Forge',
+    centerX: 2460,
+    parkOffset: -95,
+    startX: 1710,
+    endX: 3210,
     icon: './assets/colosseus/env/Anvil.png',
     subtitle: 'Character Stats & Equipped Skills',
   },
@@ -69,9 +75,11 @@ export const ZONES: ZoneDef[] = [
     index: 3,
     label: 'Quest Board',
     shortLabel: '3. Quests',
-    x: 3360,
-    startX: 2800,
-    endX: 4200,
+    mobileLabel: 'Quests',
+    centerX: 3960,
+    parkOffset: -105,
+    startX: 3210,
+    endX: 4710,
     icon: './assets/colosseus/items/GoldCoin.png',
     subtitle: 'Colosseus Online, DynamicRust & Works',
   },
@@ -80,8 +88,10 @@ export const ZONES: ZoneDef[] = [
     index: 4,
     label: 'Campfire',
     shortLabel: '4. Campfire',
-    x: 4780,
-    startX: 4200,
+    mobileLabel: 'Fire',
+    centerX: 5460,
+    parkOffset: -85,
+    startX: 4710,
     endX: WORLD_WIDTH,
     icon: './assets/colosseus/items/GreatPotion.png',
     subtitle: 'Rest, Contact & Guild Links',

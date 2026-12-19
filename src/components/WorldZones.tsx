@@ -3,6 +3,7 @@ import {
   PROFILE,
   QUEST_PROJECTS,
   SKILL_SLOTS,
+  ZONES,
   type SkillSlot,
   type ZoneId,
 } from '../data/worldData';
@@ -19,6 +20,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
   const [anvilSpark, setAnvilSpark] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  const [spawnZone, forgeZone, questZone, campfireZone] = ZONES;
   const flagshipQuest = QUEST_PROJECTS.find((p) => p.rank === 'FLAGSHIP')!;
   const secondaryQuest = QUEST_PROJECTS.find((p) => p.rank === 'SECONDARY')!;
   const guildQuests = QUEST_PROJECTS.filter((p) => p.rank === 'GUILD');
@@ -42,11 +44,11 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
   return (
     <div className="world-zones-layer">
       {/* ============================================================
-          ZONE 1: SPAWN CAMP (x: 0 - 1080)
+          ZONE 1: SPAWN CAMP
           ============================================================ */}
       <section
         className={`world-zone zone-spawn ${activeZoneId === 'spawn' ? 'is-focused' : ''}`}
-        style={{ left: '240px', width: '800px' }}
+        style={{ left: `${spawnZone.centerX}px` }}
         aria-label="Spawn Camp"
       >
         <div className="zone-panel-stage">
@@ -115,47 +117,51 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
           </div>
         </div>
 
-        {/* Ground Props for Spawn Camp */}
+        {/* Ground Props centered around Spawn Camp */}
         <div className="zone-props-row">
           <img
             src="./assets/colosseus/env/Tree1.png"
             alt=""
-            className="prop-tree prop-tree-lg pixel-art"
-            style={{ left: '-40px' }}
+            className="prop-tree prop-tree-lg prop-edge-decor pixel-art"
+            style={{ left: 'calc(50% - 340px)' }}
             draggable={false}
           />
-          <div className="prop-torch anim-torch pixel-art" style={{ left: '150px' }} aria-hidden="true" />
+          <div
+            className="prop-torch anim-torch pixel-art"
+            style={{ left: 'calc(50% - 175px)' }}
+            aria-hidden="true"
+          />
           <img
             src="./assets/colosseus/env/Barrel.png"
             alt=""
-            className="prop-barrel pixel-art"
-            style={{ left: '220px' }}
+            className="prop-barrel prop-edge-decor pixel-art"
+            style={{ left: 'calc(50% - 115px)' }}
             draggable={false}
           />
           <img
             src="./assets/cc0/signpost32px.png"
             alt="Signpost pointing to Blacksmith Forge"
             className="prop-signpost pixel-art"
-            style={{ left: '660px' }}
+            style={{ left: 'calc(50% + 95px)' }}
             draggable={false}
           />
           <img
             src="./assets/colosseus/env/Tree2.png"
             alt=""
-            className="prop-tree prop-tree-tall pixel-art"
-            style={{ left: '720px' }}
+            className="prop-tree prop-tree-tall prop-edge-decor pixel-art"
+            style={{ left: 'calc(50% + 220px)' }}
             draggable={false}
           />
         </div>
       </section>
 
       {/* ============================================================
-          ZONE 2: BLACKSMITH FORGE (x: 1080 - 2200)
+          ZONE 2: BLACKSMITH FORGE
           Strictly: 1 Anvil + 1 Blacksmith NPC + Andrew's Character Stats
           ============================================================ */}
       <section
         className={`world-zone zone-blacksmith ${activeZoneId === 'blacksmith' ? 'is-focused' : ''}`}
-        style={{ left: '1640px', width: '920px' }}
+        style={{ left: `${forgeZone.centerX}px` }}
         aria-label="Blacksmith Forge and Character Stats"
       >
         <div className="zone-panel-stage">
@@ -166,7 +172,6 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
             </div>
 
             <div className="stats-grid">
-              {/* Left Column: Character Identity & Education */}
               <div className="stats-profile-col">
                 <div className="stats-identity-head">
                   <div className="stats-avatar-box">
@@ -204,11 +209,10 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                 </div>
               </div>
 
-              {/* Right Column: Equipped Skills in Colosseus SlotFrames */}
               <div className="stats-armory-col">
                 <div className="armory-header">
                   <span>EQUIPPED SKILLS</span>
-                  <span className="armory-hint">CLICK SLOT TO INSPECT</span>
+                  <span className="armory-hint">TAP SLOT TO INSPECT</span>
                 </div>
 
                 <div className="skill-slots-grid">
@@ -238,7 +242,6 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                   })}
                 </div>
 
-                {/* Selected Skill Tooltip Card */}
                 <div className="skill-inspect-box">
                   <div className="skill-inspect-head">
                     <strong>{selectedSkill.name}</strong>
@@ -257,30 +260,21 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
         <div className="zone-props-row">
           <div className="forge-glow" aria-hidden="true" />
 
-          {/* Interactive Anvil */}
           <button
             type="button"
             className={`prop-anvil-btn ${anvilSpark ? 'is-struck' : ''}`}
-            style={{ left: '430px' }}
             onClick={handleAnvilClick}
             onMouseEnter={() => sfx.play('hover')}
             title="Click to strike the Anvil!"
           >
             {anvilSpark && <span className="anvil-spark-burst" aria-hidden="true">✦ CLANG! ✦</span>}
-            <img
-              src="./assets/colosseus/env/Anvil.png"
-              alt="Blacksmith Anvil"
-              className="prop-anvil pixel-art"
-              draggable={false}
-            />
+            <div className="prop-anvil-crop pixel-art" aria-label="Blacksmith Anvil" />
             <span className="prop-caption">ANVIL</span>
           </button>
 
-          {/* Single Blacksmith NPC (NPC1.png) */}
           <button
             type="button"
             className="prop-blacksmith-btn"
-            style={{ left: '545px' }}
             onClick={handleAnvilClick}
             onMouseEnter={() => sfx.play('hover')}
             title="Talk to Blacksmith"
@@ -288,19 +282,21 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
             <div className="npc-speech-bubble">
               {PROFILE.blacksmithLines[blacksmithIdx]}
             </div>
-            <div className="prop-blacksmith-sprite anim-npc-idle pixel-art" aria-hidden="true" />
+            <div className="prop-blacksmith-clip">
+              <div className="prop-blacksmith-sprite anim-npc-idle pixel-art" aria-hidden="true" />
+            </div>
             <span className="prop-caption">BLACKSMITH</span>
           </button>
         </div>
       </section>
 
       {/* ============================================================
-          ZONE 3: QUEST BOARD (x: 2200 - 3440)
+          ZONE 3: QUEST BOARD
           Colosseus Online (Flagship TOP) + DynamicRust (BELOW) + Guild Quests
           ============================================================ */}
       <section
         className={`world-zone zone-quests ${activeZoneId === 'quests' ? 'is-focused' : ''}`}
-        style={{ left: '2980px', width: '1040px' }}
+        style={{ left: `${questZone.centerX}px` }}
         aria-label="Quest Board — Projects"
       >
         <div className="zone-panel-stage">
@@ -339,14 +335,12 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
 
                   <p className="quest-desc">{flagshipQuest.description}</p>
 
-                  <div className="quest-meta-foot">
-                    <div className="quest-tech-list">
-                      {flagshipQuest.tech.map((t) => (
-                        <span key={t} className="tech-chip chip-tech-cyan">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="quest-tech-list">
+                    {flagshipQuest.tech.map((t) => (
+                      <span key={t} className="tech-chip chip-tech-cyan">
+                        {t}
+                      </span>
+                    ))}
                   </div>
                 </div>
 
@@ -355,7 +349,7 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
                   <div className="boss-sprite-stage">
                     <div className="slimeking-sprite anim-slimeking pixel-art" aria-hidden="true" />
                   </div>
-                  <span className="boss-label">LIVE ASSET · SLIME KING</span>
+                  <span className="boss-label">LIVE · SLIME KING</span>
                 </div>
               </article>
 
@@ -433,8 +427,12 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
 
         {/* Ground Props for Quest Board */}
         <div className="zone-props-row">
-          <div className="prop-torch anim-torch pixel-art" style={{ left: '240px' }} aria-hidden="true" />
-          <div className="prop-wooden-board" style={{ left: '510px' }} aria-hidden="true">
+          <div
+            className="prop-torch anim-torch prop-edge-decor pixel-art"
+            style={{ left: 'calc(50% - 210px)' }}
+            aria-hidden="true"
+          />
+          <div className="prop-wooden-board" aria-hidden="true">
             <div className="board-roof" />
             <div className="board-face">
               <span className="board-note note-1" />
@@ -447,21 +445,24 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
           <img
             src="./assets/colosseus/env/Barrel.png"
             alt=""
-            className="prop-barrel pixel-art"
-            style={{ left: '680px' }}
+            className="prop-barrel prop-edge-decor pixel-art"
+            style={{ left: 'calc(50% + 145px)' }}
             draggable={false}
           />
-          <div className="prop-torch anim-torch pixel-art" style={{ left: '760px' }} aria-hidden="true" />
+          <div
+            className="prop-torch anim-torch prop-edge-decor pixel-art"
+            style={{ left: 'calc(50% + 215px)' }}
+            aria-hidden="true"
+          />
         </div>
       </section>
 
       {/* ============================================================
-          ZONE 4: CAMPFIRE (x: 3440 - 4400)
-          Cozy Campfire Rest + Contact Links + CV + Credits
+          ZONE 4: CAMPFIRE
           ============================================================ */}
       <section
         className={`world-zone zone-campfire ${activeZoneId === 'campfire' ? 'is-focused' : ''}`}
-        style={{ left: '4480px', width: '800px' }}
+        style={{ left: `${campfireZone.centerX}px` }}
         aria-label="Campfire — Contact and Credits"
       >
         <div className="zone-panel-stage">
@@ -551,13 +552,12 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
           <img
             src="./assets/colosseus/env/PileOfWood.png"
             alt=""
-            className="prop-woodpile pixel-art"
-            style={{ left: '160px' }}
+            className="prop-woodpile prop-edge-decor pixel-art"
+            style={{ left: 'calc(50% - 210px)' }}
             draggable={false}
           />
           <div
             className="prop-campfire-wrap"
-            style={{ left: '430px' }}
             onClick={() => sfx.play('notify')}
             title="Cozy Campfire"
           >
@@ -573,15 +573,15 @@ export function WorldZones({ activeZoneId, onJumpToZone }: WorldZonesProps) {
           <img
             src="./assets/colosseus/env/Lantern.png"
             alt=""
-            className="prop-lantern pixel-art"
-            style={{ left: '530px' }}
+            className="prop-lantern prop-edge-decor pixel-art"
+            style={{ left: 'calc(50% + 145px)' }}
             draggable={false}
           />
           <img
             src="./assets/colosseus/env/Tree3.png"
             alt=""
-            className="prop-tree prop-tree-lg pixel-art"
-            style={{ left: '610px' }}
+            className="prop-tree prop-tree-lg prop-edge-decor pixel-art"
+            style={{ left: 'calc(50% + 225px)' }}
             draggable={false}
           />
         </div>

@@ -13,8 +13,8 @@ import { WorldZones } from './components/WorldZones';
 import { RpgHud } from './components/RpgHud';
 import './styles/colosseus.css';
 
-const WALK_SPEED = 470; // px per second along World Strip
-const AUTO_WALK_SPEED = 640; // slightly brisker when jumping to a clicked Zone or ground spot
+const WALK_SPEED = 490;
+const AUTO_WALK_SPEED = 720;
 
 function resolveZone(x: number): ZoneDef {
   for (const zone of ZONES) {
@@ -23,28 +23,41 @@ function resolveZone(x: number): ZoneDef {
   return ZONES[ZONES.length - 1];
 }
 
+function getZoneParkX(zone: ZoneDef, vw: number): number {
+  const offsetScale = vw < 640 ? 0.68 : 1;
+  return Math.round(zone.centerX + zone.parkOffset * offsetScale);
+}
+
 export function App() {
-  const [travelerX, setTravelerX] = useState<number>(ZONES[0].x);
-  const [facing, setFacing] = useState<'left' | 'right'>('right');
-  const [isWalking, setIsWalking] = useState<boolean>(false);
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1280
   );
+  const [travelerX, setTravelerX] = useState<number>(() =>
+    getZoneParkX(ZONES[0], typeof window !== 'undefined' ? window.innerWidth : 1280)
+  );
+  const [facing, setFacing] = useState<'left' | 'right'>('right');
+  const [isWalking, setIsWalking] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(false);
 
-  // Refs for smooth 60fps requestAnimationFrame loop without re-subscribing
-  const xRef = useRef<number>(ZONES[0].x);
+  const xRef = useRef<number>(travelerX);
   const targetXRef = useRef<number | null>(null);
   const heldDirsRef = useRef<{ left: boolean; right: boolean }>({ left: false, right: false });
   const facingRef = useRef<'left' | 'right'>('right');
   const walkingRef = useRef<boolean>(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const worldViewportRef = useRef<HTMLDivElement | null>(null);
 
   const activeZone = useMemo(() => resolveZone(travelerX), [travelerX]);
 
-  // Camera tracks Traveler smoothly, clamped to [0, WORLD_WIDTH - viewportWidth]
+  // Smooth camera: biases gently toward the active Zone center when near its park spot
+  // so panels stay dead-center on BOTH 390px phones and 1920px ultrawide screens.
   const maxCameraX = Math.max(0, WORLD_WIDTH - viewportWidth);
-  const cameraX = Math.max(0, Math.min(maxCameraX, travelerX - viewportWidth * 0.5));
+  const distToZoneCenter = Math.abs(travelerX - activeZone.centerX);
+  const focusX =
+    distToZoneCenter < 180
+      ? travelerX + (activeZone.centerX - travelerX) * (1 - distToZoneCenter / 180) * 0.85
+      : travelerX;
+  const cameraX = Math.max(0, Math.min(maxCameraX, focusX - viewportWidth * 0.5));
 
   useEffect(() => {
     const onResize = () => setViewportWidth(window.innerWidth);
@@ -66,7 +79,7 @@ export function App() {
         const zone = ZONES[Number(e.key) - 1];
         if (zone) {
           sfx.play('click');
-          targetXRef.current = zone.x;
+          targetXRef.current = getZoneParkX(zone, window.innerWidth);
         }
       }
     };
@@ -94,18 +107,29 @@ export function App() {
     };
   }, []);
 
-  // Mouse wheel translates vertical/horizontal scroll smoothly into horizontal world travel
+  // Smart wheel handler: allows inner scrollable RPG panels to scroll vertically on short/mobile
+  // screens, while scrolling outside panels (or horizontally) walks the Traveler across the World Strip.
   useEffect(() => {
     const el = worldViewportRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      const targetEl = e.target as HTMLElement | null;
+      const panel = targetEl?.closest('.colosseus-panel') as HTMLElement | null;
+      if (panel && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        const canScrollDown = panel.scrollTop + panel.clientHeight < panel.scrollHeight - 2;
+        const canScrollUp = panel.scrollTop > 2;
+        if ((e.deltaY > 0 && canScrollDown) || (e.deltaY < 0 && canScrollUp)) {
+          return; // Let panel scroll vertically naturally
+        }
+      }
+
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (Math.abs(delta) < 2) return;
       e.preventDefault();
       const baseTarget = targetXRef.current ?? xRef.current;
       const nextTarget = Math.max(
         TRAVELER_MIN_X,
-        Math.min(TRAVELER_MAX_X, baseTarget + delta * 1.8)
+        Math.min(TRAVELER_MAX_X, baseTarget + delta * 1.9)
       );
       targetXRef.current = nextTarget;
     };
@@ -135,6 +159,11 @@ export function App() {
           xRef.current = targetXRef.current;
           targetXRef.current = null;
           setTravelerX(xRef.current);
+          // Turn hero to face right toward the landmark when arriving at Forge/Quest/Campfire
+          if (facingRef.current !== 'right') {
+            facingRef.current = 'right';
+            setFacing('right');
+          }
         } else {
           dir = diff > 0 ? 1 : -1;
           speed = AUTO_WALK_SPEED;
@@ -187,7 +216,7 @@ export function App() {
     if (!targetZone) return;
     heldDirsRef.current.left = false;
     heldDirsRef.current.right = false;
-    targetXRef.current = targetZone.x;
+    targetXRef.current = getZoneParkX(targetZone, window.innerWidth);
   }, []);
 
   const handleStepZone = useCallback(
@@ -209,17 +238,34 @@ export function App() {
     else heldDirsRef.current.right = false;
   }, []);
 
-  const handleGroundClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const clickWorldX = Math.max(
-        TRAVELER_MIN_X,
-        Math.min(TRAVELER_MAX_X, e.clientX - rect.left)
-      );
-      sfx.play('click');
-      targetXRef.current = clickWorldX;
+  const handleGroundClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const clickWorldX = Math.max(
+      TRAVELER_MIN_X,
+      Math.min(TRAVELER_MAX_X, e.clientX - rect.left)
+    );
+    sfx.play('click');
+    targetXRef.current = clickWorldX;
+  }, []);
+
+  const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) return;
+    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, []);
+
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - start.x;
+      const dy = e.changedTouches[0].clientY - start.y;
+      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        sfx.play('click');
+        handleStepZone(dx < 0 ? 1 : -1);
+      }
     },
-    []
+    [handleStepZone]
   );
 
   const handleToggleMute = useCallback(() => {
@@ -228,10 +274,13 @@ export function App() {
   }, []);
 
   return (
-    <div className="colosseus-viewport" ref={worldViewportRef}>
-      {/* ============================================================
-          PARALLAX TWILIGHT MOUNTAIN DUSK SKY (CC0 OpenGameArt)
-          ============================================================ */}
+    <div
+      className="colosseus-viewport"
+      ref={worldViewportRef}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* PARALLAX TWILIGHT MOUNTAIN DUSK SKY (CC0 OpenGameArt) */}
       <div className="parallax-sky" aria-hidden="true">
         <div
           className="parallax-layer layer-bg pixel-art"
@@ -256,9 +305,7 @@ export function App() {
         <div className="sky-vignette" />
       </div>
 
-      {/* ============================================================
-          HORIZONTAL WORLD STRIP (4400px wide, camera-translated)
-          ============================================================ */}
+      {/* HORIZONTAL WORLD STRIP (6400px wide, camera-translated) */}
       <main
         className="world-strip"
         style={{
@@ -266,7 +313,6 @@ export function App() {
           transform: `translate3d(${-cameraX}px, 0, 0)`,
         }}
       >
-        {/* Interactive Ground Road (click anywhere on ground to walk there) */}
         <div
           className="world-ground-lane"
           onClick={handleGroundClick}
@@ -277,10 +323,8 @@ export function App() {
           <div className="ground-subsoil" />
         </div>
 
-        {/* All 4 Zones (Spawn, Blacksmith Forge, Quest Board, Campfire) */}
         <WorldZones activeZoneId={activeZone.id} onJumpToZone={handleJumpToZone} />
 
-        {/* Controllable Pixel Traveler with behind-body Diamond Sword */}
         <Traveler
           x={travelerX}
           facing={facing}
@@ -289,9 +333,6 @@ export function App() {
         />
       </main>
 
-      {/* ============================================================
-          PERSISTENT COLOSSEUS ONLINE RPG HUD & MOVEMENT CONTROLS
-          ============================================================ */}
       <RpgHud
         activeZone={activeZone}
         travelerX={travelerX}
