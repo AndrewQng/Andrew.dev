@@ -20,6 +20,7 @@ export interface TorchPoint {
 
 export interface SkillSlot {
   id: string;
+  statCode: 'STR' | 'INT' | 'AGI' | 'VIT' | 'PER' | 'SEN';
   name: string;
   tier: 'DIAMOND' | 'GOLD' | 'IRON';
   level: number;
@@ -108,10 +109,14 @@ export const PROFILE = {
   handle: 'Andrew',
   fullName: 'Nguyen Manh Quyen',
   title: 'Backend, Systems & Game Developer',
+  job: 'Backend & Game Architect',
+  systemTitle: 'Colosseus Creator',
   guild: 'HUCE · Software Engineering (2023 - Now)',
   location: 'Hanoi, Vietnam',
   level: 21,
   hp: 98,
+  mp: 92,
+  abilityPoints: 5,
   pillars: ['SOLID & OOP', 'Clean Arch / DDD', 'Modulith', 'AI & Agent Skills'],
   contact: {
     email: 'nguyenquyenforwork@gmail.com',
@@ -120,7 +125,7 @@ export const PROFILE = {
     cvUrl: './cv.pdf',
   },
   blacksmithLines: [
-    'Strike the anvil or inspect Andrew’s stats.',
+    'Strike the anvil or allocate your System points.',
     'Diamond blade forged in Unity & C#.',
   ],
 };
@@ -128,6 +133,7 @@ export const PROFILE = {
 export const SKILL_SLOTS: SkillSlot[] = [
   {
     id: 'csharp-unity',
+    statCode: 'STR',
     name: 'C# / Unity',
     tier: 'DIAMOND',
     level: 92,
@@ -136,6 +142,7 @@ export const SKILL_SLOTS: SkillSlot[] = [
   },
   {
     id: 'java-spring',
+    statCode: 'INT',
     name: 'Java / Spring',
     tier: 'DIAMOND',
     level: 89,
@@ -144,6 +151,7 @@ export const SKILL_SLOTS: SkillSlot[] = [
   },
   {
     id: 'rust-native',
+    statCode: 'AGI',
     name: 'Rust Native',
     tier: 'DIAMOND',
     level: 86,
@@ -151,28 +159,31 @@ export const SKILL_SLOTS: SkillSlot[] = [
     detail: 'Zero-bloat native desktop apps, 0% idle CPU, 240-360Hz+.',
   },
   {
-    id: 'react-ts',
-    name: 'React / TS',
-    tier: 'GOLD',
-    level: 88,
-    icon: './assets/colosseus/items/StormRing.png',
-    detail: 'React, TypeScript, Tailwind, Ant Design & pixel UI.',
-  },
-  {
     id: 'data-arch',
+    statCode: 'VIT',
     name: 'Clean / DDD',
     tier: 'GOLD',
-    level: 85,
+    level: 88,
     icon: './assets/colosseus/items/ThornsAegis.png',
     detail: 'Clean Architecture, DDD, MVC & design patterns.',
   },
   {
+    id: 'react-ts',
+    statCode: 'PER',
+    name: 'React / TS',
+    tier: 'GOLD',
+    level: 87,
+    icon: './assets/colosseus/items/StormRing.png',
+    detail: 'React, TypeScript, Tailwind, Ant Design & pixel UI.',
+  },
+  {
     id: 'db-node',
-    name: 'DB / Node',
+    statCode: 'SEN',
+    name: 'DB / Node / AI',
     tier: 'IRON',
-    level: 82,
+    level: 84,
     icon: './assets/colosseus/items/DiamondChestplate.png',
-    detail: 'MongoDB, SQL, Node.js, PHP & AI chatbot integration.',
+    detail: 'MongoDB, SQL, Node.js, PHP & AI agent skill workflows.',
   },
 ];
 

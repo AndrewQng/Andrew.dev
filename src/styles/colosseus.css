@@ -699,33 +699,72 @@ body,
 }
 
 /* ==========================================================================
-   ZONE 2: BLACKSMITH FORGE (Character Stats + Equipped Skill Slots)
+   ZONE 2: SOLO LEVELING [ STATUS ] SYSTEM WINDOW
+   Glowing electric-cyan holographic UI + STR/INT/AGI/VIT/PER/SEN stat levels
    ========================================================================== */
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 16px;
+.system-status-panel {
+  border-image: none;
+  border: 2px solid #3ce8ff;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(56, 232, 255, 0.04) 0 2px,
+      transparent 2px 6px
+    ),
+    linear-gradient(180deg, rgba(6, 20, 46, 0.94) 0%, rgba(4, 13, 32, 0.96) 100%);
+  box-shadow:
+    0 0 24px rgba(46, 222, 255, 0.34),
+    0 14px 34px rgba(0, 0, 0, 0.8),
+    inset 0 0 26px rgba(42, 184, 255, 0.16),
+    inset 0 0 0 3px rgba(10, 32, 66, 0.92),
+    inset 0 0 0 4px rgba(56, 232, 255, 0.42);
+  padding: 14px 18px;
 }
 
-.stats-profile-col {
+.sys-header {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
-.stats-identity-head {
+.sys-header-line {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #3ce8ff, transparent);
+  box-shadow: 0 0 8px rgba(60, 232, 255, 0.7);
+}
+
+.sys-header-title {
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: #dffaff;
+  text-shadow:
+    0 0 10px rgba(60, 232, 255, 0.9),
+    0 0 2px #3ce8ff;
+}
+
+.sys-top-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.sys-level-cluster {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.stats-avatar-box {
-  width: 58px;
-  height: 58px;
+.sys-avatar-box {
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
-  background-image: var(--img-slot-tier);
-  background-size: 100% 100%;
+  border: 2px solid #3ce8ff;
+  background: radial-gradient(circle, rgba(46, 210, 255, 0.25), rgba(5, 16, 36, 0.92));
+  box-shadow: 0 0 12px rgba(60, 232, 255, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -741,180 +780,387 @@ body,
   background-position: -38px -22px;
 }
 
-.stats-class-sub {
-  margin-top: 3px;
-  font-size: 16px;
-  color: var(--cyan-glow);
+.sys-lv-big {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-right: 12px;
+  border-right: 2px solid rgba(60, 232, 255, 0.35);
 }
 
-.stats-edu-box {
-  background: rgba(9, 14, 24, 0.78);
-  border: 2px solid var(--panel-rim-mid);
-  padding: 10px 12px;
+.sys-lv-num {
+  font-size: 38px;
+  line-height: 0.95;
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(60, 232, 255, 0.9);
+}
+
+.sys-lv-label {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: #6ceeff;
+}
+
+.sys-meta-list {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
 }
 
-.stat-val {
-  font-family: var(--font-body);
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--text-bright);
+.sys-meta-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
-.stat-muted {
+.sys-meta-k {
+  min-width: 48px;
+  font-size: 13px;
+  color: #67d8f5;
+  letter-spacing: 0.8px;
+}
+
+.sys-meta-v {
   font-family: var(--font-body);
   font-size: 13.5px;
-  color: var(--text-muted);
+  color: #d6eefc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.stats-pillars {
+.sys-v-bright {
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(60, 232, 255, 0.55);
+}
+
+.sys-vitals-col {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 6px;
 }
 
-.pillar-pill {
-  padding: 4px 10px;
-  font-size: 14px;
-  background: rgba(30, 44, 66, 0.9);
-  border: 2px solid #485e78;
-  color: var(--text-bright);
-}
-
-.stats-armory-col {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.skill-slots-grid {
+.sys-vital-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.skill-slot-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 7px 5px;
-  background: rgba(12, 18, 30, 0.88);
-  border: 2px solid #3c4c63;
-  color: var(--text-main);
-  font-family: var(--font-pixel);
-  cursor: pointer;
-  transition: transform 0.1s ease, border-color 0.12s ease;
-}
-
-.skill-slot-btn:hover,
-.skill-slot-btn.is-selected {
-  transform: translateY(-2px);
-  border-color: var(--cyan-glow);
-  background: rgba(22, 38, 58, 0.96);
-}
-
-.slot-frame-bg {
-  width: 44px;
-  height: 44px;
-  background-image: var(--img-slot-frame);
-  background-size: 100% 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.skill-slot-btn.is-selected .slot-frame-bg {
-  background-image: var(--img-slot-tier);
-}
-
-.slot-item-icon {
-  width: 32px;
-  height: 32px;
-}
-
-.slot-short-name {
-  font-size: 14px;
-  color: var(--text-bright);
-  text-align: center;
-  line-height: 1.1;
-}
-
-.skill-inspect-box {
-  background: rgba(9, 14, 24, 0.9);
-  border: 2px solid var(--panel-rim-mid);
-  padding: 9px 12px;
-}
-
-.skill-inspect-head {
-  display: flex;
-  justify-content: space-between;
+  grid-template-columns: 28px 1fr 86px;
   align-items: center;
   gap: 8px;
+}
+
+.sys-vital-k {
+  font-size: 14px;
+  color: #7eefff;
+}
+
+.sys-bar-track {
+  height: 11px;
+  background: rgba(5, 16, 34, 0.9);
+  border: 2px solid rgba(60, 232, 255, 0.5);
+  overflow: hidden;
+}
+
+.sys-bar-fill {
+  height: 100%;
+}
+
+.sys-bar-hp {
+  background: linear-gradient(90deg, #1aa3e8, #4ef2ff);
+  box-shadow: 0 0 8px #4ef2ff;
+}
+
+.sys-bar-mp {
+  background: linear-gradient(90deg, #5c62ff, #9c8cff);
+  box-shadow: 0 0 8px #8d7eff;
+}
+
+.sys-vital-num {
+  font-size: 13px;
+  color: #d8f4ff;
+  text-align: right;
+}
+
+.sys-points-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.sys-points-label {
+  font-size: 12.5px;
+  color: #7eefff;
+  letter-spacing: 0.8px;
+}
+
+.sys-points-val {
+  min-width: 26px;
+  padding: 1px 6px;
+  text-align: center;
+  font-size: 18px;
+  color: #ffe26a;
+  background: rgba(8, 28, 58, 0.95);
+  border: 2px solid #ffe26a;
+  text-shadow: 0 0 8px rgba(255, 226, 106, 0.7);
+}
+
+.sys-reset-btn {
+  padding: 2px 7px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: #9be8ff;
+  background: rgba(12, 34, 68, 0.9);
+  border: 1px solid #3ce8ff;
+  cursor: pointer;
+}
+
+.sys-divider {
+  height: 2px;
+  margin: 10px 0;
+  background: linear-gradient(90deg, transparent, rgba(60, 232, 255, 0.65), transparent);
+}
+
+.sys-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.sys-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  background: rgba(8, 26, 56, 0.66);
+  border: 2px solid rgba(56, 210, 255, 0.32);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.sys-stat-row:hover,
+.sys-stat-row.is-selected {
+  border-color: #4ef2ff;
+  background: rgba(16, 46, 92, 0.82);
+  box-shadow: 0 0 12px rgba(78, 242, 255, 0.25);
+}
+
+.sys-stat-row.is-flashing {
+  border-color: #ffe26a;
+  box-shadow: 0 0 16px rgba(255, 226, 106, 0.65);
+}
+
+.sys-stat-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.sys-stat-code {
+  min-width: 36px;
   font-size: 17px;
-  color: var(--text-bright);
-  margin-bottom: 3px;
+  color: #5eeeff;
+  text-shadow: 0 0 8px rgba(78, 242, 255, 0.65);
 }
 
-.tier-badge {
+.sys-stat-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sys-stat-name-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.sys-stat-skill {
+  font-size: 15px;
+  color: #eef9ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sys-stat-val {
+  font-size: 19px;
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(78, 242, 255, 0.65);
+}
+
+.sys-stat-bonus {
+  margin-left: 3px;
+  font-style: normal;
+  font-size: 13px;
+  color: #ffe26a;
+}
+
+.sys-mini-bar {
+  height: 7px;
+  background: rgba(4, 14, 30, 0.9);
+  border: 1px solid rgba(60, 232, 255, 0.45);
+}
+
+.sys-mini-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #4ef2ff 0 8px,
+    #1898c4 8px 10px
+  );
+}
+
+.sys-plus-btn {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  line-height: 1;
+  color: #041326;
+  background: #4ef2ff;
+  border: 2px solid #d4fcff;
+  box-shadow: 0 0 8px rgba(78, 242, 255, 0.7);
+  cursor: pointer;
+}
+
+.sys-plus-btn:hover:not(:disabled) {
+  background: #ffe26a;
+  border-color: #fff6c2;
+  box-shadow: 0 0 10px rgba(255, 226, 106, 0.85);
+}
+
+.sys-plus-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.sys-inspect-bar {
+  margin-top: 10px;
+  padding: 7px 10px;
+  background: rgba(4, 14, 32, 0.86);
+  border: 1px solid rgba(60, 232, 255, 0.42);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sys-inspect-tag {
   font-size: 14px;
-  padding: 1px 7px;
-  border: 1px solid currentColor;
+  color: #5eeeff;
+  white-space: nowrap;
 }
 
-.tier-diamond {
-  color: var(--cyan-glow);
-}
-
-.tier-gold {
-  color: var(--gold-bright);
-}
-
-.tier-iron {
-  color: #c2cedb;
-}
-
-.skill-inspect-desc {
-  margin: 0;
+.sys-inspect-text {
   font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--text-main);
+  font-size: 13.5px;
+  color: #d8effc;
 }
 
 /* ==========================================================================
-   ZONE 3: QUEST BOARD (Colosseus Online TOP, DynamicRust BELOW)
+   ZONE 3: WOODEN TAVERN QUEST BOARD (9-Slice Oak Frame + Pinned Parchments)
    ========================================================================== */
 
-.quest-board-panel {
-  padding: 13px 16px;
+.wood-board-panel {
+  border: 16px solid transparent;
+  border-image-source: var(--img-wood-board);
+  border-image-slice: 8 fill;
+  border-image-width: 16px;
+  border-image-repeat: round;
+  background-color: #422616;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(20, 10, 4, 0.26) 0 3px,
+    transparent 3px 38px
+  );
+  padding: 12px 16px 14px;
+  box-shadow:
+    0 16px 36px rgba(2, 4, 10, 0.85),
+    inset 0 0 24px rgba(15, 7, 2, 0.65);
+}
+
+.wood-board-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  padding: 4px 14px;
+  background: #2f1a0e;
+  border: 3px solid #160b05;
+  box-shadow: inset 0 2px 0 #663d23;
+}
+
+.wood-banner-title {
+  font-size: 21px;
+  letter-spacing: 3px;
+  color: #f8d886;
+  text-shadow: 2px 2px 0 #140903;
+}
+
+.wood-nail {
+  width: 8px;
+  height: 8px;
+  background: #8a9bb0;
+  border: 2px solid #1a1f28;
 }
 
 .quest-stack {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 
-.quest-card {
-  background: rgba(10, 16, 28, 0.9);
-  border: 2px solid #44576e;
-  padding: 10px 13px;
+/* Aged Parchment Quest Notice pinned to the Wooden Board */
+.parchment-card {
+  position: relative;
+  background: linear-gradient(180deg, #f3e3be 0%, #e7d1a3 100%);
+  border: 3px solid #4a2e18;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 248, 226, 0.65),
+    0 5px 0 rgba(22, 11, 5, 0.55);
+  padding: 11px 14px;
+  color: #24150a;
 }
 
-.quest-card-flagship {
+.parchment-pin {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%);
+  border: 2px solid #1a0d05;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.pin-cyan {
+  background: #22c7e0;
+}
+
+.pin-ember {
+  background: #e66824;
+}
+
+.pin-red {
+  background: #c2303c;
+}
+
+.parchment-flagship {
   display: grid;
-  grid-template-columns: 1fr 148px;
+  grid-template-columns: 1fr 146px;
   gap: 12px;
-  border-color: var(--cyan-glow);
-  box-shadow: inset 0 0 18px rgba(78, 242, 255, 0.12);
-}
-
-.quest-card-secondary {
-  border-color: var(--ember-bright);
-  box-shadow: inset 0 0 16px rgba(255, 156, 59, 0.12);
 }
 
 .quest-card-top {
@@ -931,20 +1177,46 @@ body,
   gap: 10px;
 }
 
-.quest-icon {
+.wood-quest-icon {
   width: 40px;
   height: 40px;
   flex-shrink: 0;
   padding: 4px;
-  background-image: var(--img-slot-frame);
-  background-size: 100% 100%;
+  background: #2b1a10;
+  border: 2px solid #59381f;
 }
 
-.quest-title {
+.wood-quest-icon-sm {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  padding: 3px;
+  background: #2b1a10;
+  border: 2px solid #59381f;
+}
+
+.wax-seal {
+  display: inline-block;
+  padding: 1px 8px;
+  font-size: 12px;
+  letter-spacing: 0.8px;
+  color: #fffaf0;
+  border: 2px solid #241309;
+}
+
+.seal-cyan {
+  background: #14748f;
+}
+
+.seal-ember {
+  background: #b84a18;
+}
+
+.parchment-title {
   margin: 2px 0 0;
   font-size: 23px;
   line-height: 1.05;
-  color: var(--text-bright);
+  color: #1f1208;
 }
 
 .quest-link-btn {
@@ -953,12 +1225,31 @@ body,
   white-space: nowrap;
 }
 
-.quest-desc {
+.wood-btn-cyan {
+  background: #176f8a;
+  border-color: #0b2c38;
+  color: #effdff;
+}
+
+.wood-btn-ember {
+  background: #b5541a;
+  border-color: #3d1a07;
+  color: #fff6e8;
+}
+
+.wood-btn-ink {
+  background: #4f311c;
+  border-color: #211208;
+  color: #f7e9cc;
+}
+
+.parchment-desc {
   margin: 7px 0 8px;
   font-family: var(--font-body);
   font-size: 14.5px;
-  line-height: 1.42;
-  color: var(--text-main);
+  font-weight: 500;
+  line-height: 1.4;
+  color: #332011;
 }
 
 .quest-tech-list {
@@ -967,33 +1258,23 @@ body,
   gap: 6px;
 }
 
-.tech-chip {
+.parchment-chip {
   padding: 2px 8px;
   font-size: 13px;
-  background: rgba(30, 42, 62, 0.92);
-  border: 1px solid #526882;
-  color: var(--text-main);
+  background: #d9be8b;
+  border: 2px solid #6b4827;
+  color: #29180b;
 }
 
-.chip-tech-cyan {
-  border-color: var(--cyan-deep);
-  color: #bdf8ff;
-}
-
-.chip-tech-ember {
-  border-color: var(--ember-deep);
-  color: #ffd8b5;
-}
-
-/* Unclipped SlimeKing Boss Preview (full 128px frame width, zero right clip!) */
-.quest-boss-showcase {
+/* Unclipped SlimeKing Wanted Bounty Box on Parchment */
+.wood-boss-bounty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  background: radial-gradient(circle at 50% 54%, rgba(78, 242, 255, 0.2), rgba(8, 13, 22, 0.95) 74%);
-  border: 2px solid #2d5568;
+  background: radial-gradient(circle at 50% 54%, rgba(56, 178, 198, 0.25), #1a120d 78%);
+  border: 3px solid #4a2e18;
   padding: 6px;
 }
 
@@ -1027,19 +1308,19 @@ body,
   }
 }
 
-.boss-label {
+.bounty-label {
   font-size: 13px;
-  color: var(--cyan-glow);
-  letter-spacing: 0.6px;
+  color: #f6d57a;
+  letter-spacing: 0.7px;
 }
 
 .quest-guild-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 10px;
 }
 
-.quest-card-compact {
+.parchment-compact {
   padding: 9px 11px;
 }
 
@@ -1049,20 +1330,11 @@ body,
   gap: 8px;
 }
 
-.quest-icon-sm {
-  width: 30px;
-  height: 30px;
-  padding: 2px;
-  flex-shrink: 0;
-  background-image: var(--img-slot-frame);
-  background-size: 100% 100%;
-}
-
 .quest-compact-head h4 {
   flex: 1;
   margin: 0;
   font-size: 18px;
-  color: var(--text-bright);
+  color: #1f1208;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1073,12 +1345,13 @@ body,
   font-size: 14px;
 }
 
-.quest-compact-desc {
+.parchment-compact-desc {
   margin: 6px 0 0;
   font-family: var(--font-body);
   font-size: 13.5px;
+  font-weight: 500;
   line-height: 1.38;
-  color: var(--text-muted);
+  color: #402916;
 }
 
 /* ==========================================================================
@@ -1678,20 +1951,15 @@ body,
     display: none;
   }
 
-  .stats-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .quest-card-flagship {
-    grid-template-columns: 1fr;
-  }
-
-  .quest-boss-showcase {
-    display: none;
-  }
-
+  .sys-top-row,
+  .sys-stats-grid,
+  .parchment-flagship,
   .quest-guild-row {
     grid-template-columns: 1fr;
+  }
+
+  .wood-boss-bounty {
+    display: none;
   }
 }
 

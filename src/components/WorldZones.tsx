@@ -18,6 +18,9 @@ interface WorldZonesProps {
 
 export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesProps) {
   const [selectedSkill, setSelectedSkill] = useState<SkillSlot>(SKILL_SLOTS[0]);
+  const [bonusStats, setBonusStats] = useState<Record<string, number>>({});
+  const [availablePoints, setAvailablePoints] = useState<number>(PROFILE.abilityPoints);
+  const [statFlashId, setStatFlashId] = useState<string | null>(null);
   const [blacksmithIdx, setBlacksmithIdx] = useState(0);
   const [anvilSpark, setAnvilSpark] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -32,6 +35,22 @@ export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesPr
   const nearForge = Math.abs(travelerX - forgeZone.centerX) <= forgeZone.revealRadius;
   const nearQuests = Math.abs(travelerX - questZone.centerX) <= questZone.revealRadius;
   const nearCampfire = Math.abs(travelerX - campfireZone.centerX) <= campfireZone.revealRadius;
+
+  const handleAllocatePoint = (slot: SkillSlot) => {
+    if (availablePoints <= 0) return;
+    sfx.play('upgrade');
+    setBonusStats((prev) => ({ ...prev, [slot.id]: (prev[slot.id] ?? 0) + 1 }));
+    setAvailablePoints((pts) => pts - 1);
+    setSelectedSkill(slot);
+    setStatFlashId(slot.id);
+    window.setTimeout(() => setStatFlashId((cur) => (cur === slot.id ? null : cur)), 420);
+  };
+
+  const handleResetPoints = () => {
+    sfx.play('click');
+    setBonusStats({});
+    setAvailablePoints(PROFILE.abilityPoints);
+  };
 
   const handleAnvilClick = () => {
     sfx.play('anvil');
@@ -133,81 +152,140 @@ export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesPr
       </section>
 
       {/* ============================================================
-          ZONE 2: BLACKSMITH FORGE — Side-View Anvil + 1 Blacksmith NPC
-          Character Stats auto-reveal when walking close
+          ZONE 2: BLACKSMITH FORGE — Solo Leveling [ STATUS ] System Window
           ============================================================ */}
       <section
         className={`world-zone zone-blacksmith ${nearForge ? 'is-revealed' : 'is-hidden'}`}
         style={{ left: `${forgeZone.centerX}px` }}
-        aria-label="Blacksmith Forge"
+        aria-label="Status Window — Blacksmith Forge"
       >
         <div className="zone-panel-stage">
-          <div className="colosseus-panel stats-panel">
-            <div className="stats-grid">
-              <div className="stats-profile-col">
-                <div className="stats-identity-head">
-                  <div className="stats-avatar-box">
-                    <div className="stats-avatar-sprite pixel-art" aria-hidden="true" />
+          <div className="colosseus-panel system-status-panel">
+            {/* System Header */}
+            <div className="sys-header">
+              <span className="sys-header-line" aria-hidden="true" />
+              <span className="sys-header-title">[ STATUS ]</span>
+              <span className="sys-header-line" aria-hidden="true" />
+            </div>
+
+            {/* Identity + Level + HP/MP Bars */}
+            <div className="sys-top-row">
+              <div className="sys-level-cluster">
+                <div className="sys-avatar-box">
+                  <div className="stats-avatar-sprite pixel-art" aria-hidden="true" />
+                </div>
+                <div className="sys-lv-big">
+                  <span className="sys-lv-num">{PROFILE.level}</span>
+                  <span className="sys-lv-label">LEVEL</span>
+                </div>
+                <div className="sys-meta-list">
+                  <div className="sys-meta-line">
+                    <span className="sys-meta-k">NAME</span>
+                    <span className="sys-meta-v sys-v-bright">{PROFILE.fullName}</span>
                   </div>
-                  <div>
-                    <h2 className="panel-heading">{PROFILE.fullName}</h2>
-                    <div className="stats-class-sub">
-                      LV.{PROFILE.level} · {PROFILE.title}
+                  <div className="sys-meta-line">
+                    <span className="sys-meta-k">JOB</span>
+                    <span className="sys-meta-v">{PROFILE.job}</span>
+                  </div>
+                  <div className="sys-meta-line">
+                    <span className="sys-meta-k">GUILD</span>
+                    <span className="sys-meta-v">{PROFILE.guild}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="sys-vitals-col">
+                <div className="sys-vital-row">
+                  <span className="sys-vital-k">HP</span>
+                  <div className="sys-bar-track">
+                    <div className="sys-bar-fill sys-bar-hp" style={{ width: `${PROFILE.hp}%` }} />
+                  </div>
+                  <span className="sys-vital-num">{PROFILE.hp * 10} / 1000</span>
+                </div>
+                <div className="sys-vital-row">
+                  <span className="sys-vital-k">MP</span>
+                  <div className="sys-bar-track">
+                    <div className="sys-bar-fill sys-bar-mp" style={{ width: `${PROFILE.mp}%` }} />
+                  </div>
+                  <span className="sys-vital-num">{PROFILE.mp * 10} / 1000</span>
+                </div>
+                <div className="sys-points-row">
+                  <span className="sys-points-label">ABILITY POINTS</span>
+                  <span className="sys-points-val">{availablePoints}</span>
+                  {availablePoints < PROFILE.abilityPoints && (
+                    <button
+                      type="button"
+                      className="sys-reset-btn"
+                      onClick={handleResetPoints}
+                    >
+                      RESET
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="sys-divider" />
+
+            {/* Classic Solo Leveling 2-Column Stat Grid (STR / INT / AGI / VIT / PER / SEN) */}
+            <div className="sys-stats-grid">
+              {SKILL_SLOTS.map((slot) => {
+                const bonus = bonusStats[slot.id] ?? 0;
+                const totalLv = Math.min(99, slot.level + bonus);
+                const isSelected = slot.id === selectedSkill.id;
+                const isFlashing = statFlashId === slot.id;
+                return (
+                  <div
+                    key={slot.id}
+                    className={`sys-stat-row ${isSelected ? 'is-selected' : ''} ${
+                      isFlashing ? 'is-flashing' : ''
+                    }`}
+                    onMouseEnter={() => {
+                      sfx.play('hover');
+                      setSelectedSkill(slot);
+                    }}
+                    onClick={() => {
+                      sfx.play('click');
+                      setSelectedSkill(slot);
+                    }}
+                  >
+                    <img src={slot.icon} alt="" className="sys-stat-icon pixel-art" />
+                    <span className="sys-stat-code">{slot.statCode}</span>
+                    <div className="sys-stat-mid">
+                      <div className="sys-stat-name-line">
+                        <span className="sys-stat-skill">{slot.name}</span>
+                        <span className="sys-stat-val">
+                          {totalLv}
+                          {bonus > 0 && <em className="sys-stat-bonus">+{bonus}</em>}
+                        </span>
+                      </div>
+                      <div className="sys-mini-bar">
+                        <div className="sys-mini-fill" style={{ width: `${totalLv}%` }} />
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      className="sys-plus-btn"
+                      disabled={availablePoints <= 0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleAllocatePoint(slot);
+                      }}
+                      title={availablePoints > 0 ? `Allocate +1 to ${slot.statCode}` : 'No points left'}
+                    >
+                      +
+                    </button>
                   </div>
-                </div>
+                );
+              })}
+            </div>
 
-                <div className="stats-edu-box">
-                  <div className="stat-val">{PROFILE.guild}</div>
-                  <div className="stat-muted">{PROFILE.location}</div>
-                </div>
-
-                <div className="stats-pillars">
-                  {PROFILE.pillars.map((pillar) => (
-                    <span key={pillar} className="pillar-pill">
-                      {pillar}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="stats-armory-col">
-                <div className="skill-slots-grid">
-                  {SKILL_SLOTS.map((slot) => {
-                    const isSelected = slot.id === selectedSkill.id;
-                    return (
-                      <button
-                        key={slot.id}
-                        type="button"
-                        className={`skill-slot-btn ${isSelected ? 'is-selected' : ''}`}
-                        onMouseEnter={() => {
-                          sfx.play('hover');
-                          setSelectedSkill(slot);
-                        }}
-                        onClick={() => {
-                          sfx.play('upgrade');
-                          setSelectedSkill(slot);
-                        }}
-                      >
-                        <div className="slot-frame-bg pixel-art">
-                          <img src={slot.icon} alt={slot.name} className="slot-item-icon pixel-art" />
-                        </div>
-                        <span className="slot-short-name">{slot.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="skill-inspect-box">
-                  <div className="skill-inspect-head">
-                    <strong>{selectedSkill.name}</strong>
-                    <span className={`tier-badge tier-${selectedSkill.tier.toLowerCase()}`}>
-                      LV.{selectedSkill.level}
-                    </span>
-                  </div>
-                  <p className="skill-inspect-desc">{selectedSkill.detail}</p>
-                </div>
-              </div>
+            {/* Bottom System Skill Readout */}
+            <div className="sys-inspect-bar">
+              <span className="sys-inspect-tag">
+                [{selectedSkill.statCode} · {selectedSkill.name}]
+              </span>
+              <span className="sys-inspect-text">{selectedSkill.detail}</span>
             </div>
           </div>
         </div>
@@ -252,8 +330,7 @@ export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesPr
       </section>
 
       {/* ============================================================
-          ZONE 3: QUEST BOARD — Auto-reveals ONLY when Traveler walks near!
-          Colosseus Online (TOP) + DynamicRust (BELOW) + Guild Quests
+          ZONE 3: QUEST BOARD — Pixel-Art Wooden Bulletin Board with Pinned Parchments
           ============================================================ */}
       <section
         className={`world-zone zone-quests ${nearQuests ? 'is-revealed' : 'is-hidden'}`}
@@ -261,24 +338,31 @@ export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesPr
         aria-label="Quest Board"
       >
         <div className="zone-panel-stage">
-          <div className="colosseus-panel quest-board-panel">
+          <div className="colosseus-panel wood-board-panel">
+            <div className="wood-board-banner">
+              <span className="wood-nail" aria-hidden="true" />
+              <span className="wood-banner-title">QUEST BOARD</span>
+              <span className="wood-nail" aria-hidden="true" />
+            </div>
+
             <div className="quest-stack">
-              {/* TOP: COLOSSEUS ONLINE */}
-              <article className="quest-card quest-card-flagship">
+              {/* TOP: COLOSSEUS ONLINE pinned parchment */}
+              <article className="parchment-card parchment-flagship">
+                <span className="parchment-pin pin-cyan" aria-hidden="true" />
                 <div className="quest-flagship-main">
                   <div className="quest-card-top">
                     <div className="quest-title-group">
-                      <img src={flagshipQuest.icon} alt="" className="quest-icon pixel-art" />
+                      <img src={flagshipQuest.icon} alt="" className="wood-quest-icon pixel-art" />
                       <div>
-                        <span className="rank-chip chip-cyan">{flagshipQuest.badge}</span>
-                        <h2 className="quest-title">{flagshipQuest.title}</h2>
+                        <span className="wax-seal seal-cyan">{flagshipQuest.badge}</span>
+                        <h2 className="parchment-title">{flagshipQuest.title}</h2>
                       </div>
                     </div>
                     <a
                       href={flagshipQuest.repoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="pixel-btn pixel-btn-primary quest-link-btn"
+                      className="pixel-btn wood-btn-cyan quest-link-btn"
                       onMouseEnter={() => sfx.play('hover')}
                       onClick={() => sfx.play('coin')}
                     >
@@ -286,41 +370,42 @@ export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesPr
                     </a>
                   </div>
 
-                  <p className="quest-desc">{flagshipQuest.description}</p>
+                  <p className="parchment-desc">{flagshipQuest.description}</p>
 
                   <div className="quest-tech-list">
                     {flagshipQuest.tech.map((t) => (
-                      <span key={t} className="tech-chip chip-tech-cyan">
+                      <span key={t} className="parchment-chip">
                         {t}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                {/* Unclipped SlimeKing sprite preview */}
-                <div className="quest-boss-showcase" title="SlimeKing — Colosseus Online">
+                {/* Unclipped SlimeKing Wanted Bounty Box */}
+                <div className="wood-boss-bounty" title="SlimeKing — Colosseus Online">
                   <div className="boss-sprite-stage">
                     <div className="slimeking-sprite anim-slimeking pixel-art" aria-hidden="true" />
                   </div>
-                  <span className="boss-label">SLIME KING</span>
+                  <span className="bounty-label">SLIME KING</span>
                 </div>
               </article>
 
-              {/* BELOW: DYNAMICRUST */}
-              <article className="quest-card quest-card-secondary">
+              {/* BELOW: DYNAMICRUST pinned parchment */}
+              <article className="parchment-card parchment-secondary">
+                <span className="parchment-pin pin-ember" aria-hidden="true" />
                 <div className="quest-card-top">
                   <div className="quest-title-group">
-                    <img src={secondaryQuest.icon} alt="" className="quest-icon pixel-art" />
+                    <img src={secondaryQuest.icon} alt="" className="wood-quest-icon pixel-art" />
                     <div>
-                      <span className="rank-chip chip-ember">{secondaryQuest.badge}</span>
-                      <h3 className="quest-title">{secondaryQuest.title}</h3>
+                      <span className="wax-seal seal-ember">{secondaryQuest.badge}</span>
+                      <h3 className="parchment-title">{secondaryQuest.title}</h3>
                     </div>
                   </div>
                   <a
                     href={secondaryQuest.repoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="pixel-btn pixel-btn-gold quest-link-btn"
+                    className="pixel-btn wood-btn-ember quest-link-btn"
                     onMouseEnter={() => sfx.play('hover')}
                     onClick={() => sfx.play('coin')}
                   >
@@ -328,36 +413,37 @@ export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesPr
                   </a>
                 </div>
 
-                <p className="quest-desc">{secondaryQuest.description}</p>
+                <p className="parchment-desc">{secondaryQuest.description}</p>
 
                 <div className="quest-tech-list">
                   {secondaryQuest.tech.map((t) => (
-                    <span key={t} className="tech-chip chip-tech-ember">
+                    <span key={t} className="parchment-chip">
                       {t}
                     </span>
                   ))}
                 </div>
               </article>
 
-              {/* COMPACT ROW: AndrewSport & VinDining */}
+              {/* BOTTOM ROW: AndrewSport & VinDining pinned notes */}
               <div className="quest-guild-row">
                 {guildQuests.map((q) => (
-                  <article key={q.id} className="quest-card quest-card-compact">
+                  <article key={q.id} className="parchment-card parchment-compact">
+                    <span className="parchment-pin pin-red" aria-hidden="true" />
                     <div className="quest-compact-head">
-                      <img src={q.icon} alt="" className="quest-icon-sm pixel-art" />
+                      <img src={q.icon} alt="" className="wood-quest-icon-sm pixel-art" />
                       <h4>{q.title}</h4>
                       <a
                         href={q.repoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="pixel-btn pixel-btn-ghost quest-sm-btn"
+                        className="pixel-btn wood-btn-ink quest-sm-btn"
                         onMouseEnter={() => sfx.play('hover')}
                         onClick={() => sfx.play('click')}
                       >
                         REPO ↗
                       </a>
                     </div>
-                    <p className="quest-compact-desc">{q.description}</p>
+                    <p className="parchment-compact-desc">{q.description}</p>
                   </article>
                 ))}
               </div>

@@ -18,6 +18,7 @@ function injectPublicAssetCssVars(): void {
     '--img-torch': assetUrl('./assets/colosseus/env/Torch.png'),
     '--img-campfire': assetUrl('./assets/cc0/campfire_16x16.png'),
     '--img-grass-floor': assetUrl('./assets/custom/grass-floor-tile.png'),
+    '--img-wood-board': assetUrl('./assets/custom/wood-board-frame.png'),
     '--img-hk-spires': assetUrl('./assets/custom/hk-spires.png'),
     '--img-hk-ruins': assetUrl('./assets/custom/hk-ruins.png'),
   };
