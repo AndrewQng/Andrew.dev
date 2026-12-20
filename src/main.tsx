@@ -19,8 +19,10 @@ function injectPublicAssetCssVars(): void {
     '--img-campfire': assetUrl('./assets/cc0/campfire_16x16.png'),
     '--img-grass-floor': assetUrl('./assets/custom/grass-floor-tile.png'),
     '--img-wood-board': assetUrl('./assets/custom/wood-board-frame.png'),
-    '--img-hk-spires': assetUrl('./assets/custom/hk-spires.png'),
-    '--img-hk-ruins': assetUrl('./assets/custom/hk-ruins.png'),
+    '--img-earth-clouds': assetUrl('./assets/custom/earth-clouds.png'),
+    '--img-earth-hills': assetUrl('./assets/custom/earth-hills.png'),
+    '--img-earth-forest': assetUrl('./assets/custom/earth-forest.png'),
+    '--img-earth-bird': assetUrl('./assets/custom/earth-bird.png'),
   };
 
   for (const [key, value] of Object.entries(vars)) {

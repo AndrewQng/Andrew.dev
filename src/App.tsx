@@ -20,16 +20,13 @@ const JUMP_VELOCITY = 590;
 const GRAVITY = 1720;
 const TORCH_IGNITE_DIST = 210;
 
-// Subtle Hollow Knight drifting atmospheric spores
-const ATMOSPHERE_MOTES = [
-  { id: 1, left: '8%', top: '24%', delay: '0s', dur: '9s', size: 4 },
-  { id: 2, left: '19%', top: '48%', delay: '1.8s', dur: '11s', size: 3 },
-  { id: 3, left: '31%', top: '30%', delay: '3.2s', dur: '8.5s', size: 4 },
-  { id: 4, left: '44%', top: '55%', delay: '0.7s', dur: '12s', size: 3 },
-  { id: 5, left: '57%', top: '26%', delay: '4.1s', dur: '10s', size: 4 },
-  { id: 6, left: '68%', top: '44%', delay: '2.4s', dur: '9.5s', size: 3 },
-  { id: 7, left: '81%', top: '32%', delay: '5.0s', dur: '11.5s', size: 4 },
-  { id: 8, left: '92%', top: '50%', delay: '1.1s', dur: '8.8s', size: 3 },
+// Pixel birds soaring across the Earth sky
+const SKY_BIRDS = [
+  { id: 1, top: '14%', dur: '26s', delay: '-4s', scale: 1 },
+  { id: 2, top: '21%', dur: '32s', delay: '-14s', scale: 0.8 },
+  { id: 3, top: '11%', dur: '29s', delay: '-21s', scale: 0.9 },
+  { id: 4, top: '27%', dur: '36s', delay: '-9s', scale: 0.72 },
+  { id: 5, top: '17%', dur: '24s', delay: '-17s', scale: 1.05 },
 ];
 
 function resolveZone(x: number): ZoneDef {
@@ -333,36 +330,42 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* HOLLOW KNIGHT-INSPIRED ATMOSPHERIC PARALLAX BACKGROUND */}
+      {/* EARTH OVERWORLD PARALLAX SKY (Blue sky, sunlit clouds, green hills, forest & flying birds) */}
       <div className="parallax-sky" aria-hidden="true">
-        <div className="hk-moon-glow" />
+        <div className="earth-sun-glow" />
         <div
-          className="parallax-layer layer-hk-spires pixel-art"
-          style={{ backgroundPositionX: `${-cameraX * 0.14}px` }}
+          className="parallax-layer layer-earth-clouds pixel-art"
+          style={{ backgroundPositionX: `${-cameraX * 0.08}px` }}
         />
-        <div className="hk-mist-band mist-far" />
-        <div
-          className="parallax-layer layer-hk-ruins pixel-art"
-          style={{ backgroundPositionX: `${-cameraX * 0.34}px` }}
-        />
-        <div className="hk-mist-band mist-near" />
-        <div className="hk-spores">
-          {ATMOSPHERE_MOTES.map((m) => (
-            <span
-              key={m.id}
-              className="hk-spore"
+
+        {/* Animated flapping pixel birds flying across the sky */}
+        <div className="earth-birds-layer">
+          {SKY_BIRDS.map((b) => (
+            <div
+              key={b.id}
+              className="sky-bird-flight"
               style={{
-                left: m.left,
-                top: m.top,
-                width: `${m.size}px`,
-                height: `${m.size}px`,
-                animationDelay: m.delay,
-                animationDuration: m.dur,
+                top: b.top,
+                animationDuration: b.dur,
+                animationDelay: b.delay,
               }}
-            />
+            >
+              <div
+                className="sky-bird-sprite anim-bird-flap pixel-art"
+                style={{ transform: `scale(${b.scale})` }}
+              />
+            </div>
           ))}
         </div>
-        <div className="sky-vignette" />
+
+        <div
+          className="parallax-layer layer-earth-hills pixel-art"
+          style={{ backgroundPositionX: `${-cameraX * 0.18}px` }}
+        />
+        <div
+          className="parallax-layer layer-earth-forest pixel-art"
+          style={{ backgroundPositionX: `${-cameraX * 0.36}px` }}
+        />
       </div>
 
       {/* HORIZONTAL WORLD STRIP */}
@@ -396,12 +399,14 @@ export function App() {
           isWalking={isWalking}
           isAirborne={jumpY > 1}
           zoneLabel={activeZone.label}
+          onMoveStart={handleMoveStart}
+          onMoveStop={handleMoveStop}
+          onJump={triggerJump}
         />
       </main>
 
       <RpgHud
         activeZone={activeZone}
-        travelerX={travelerX}
         muted={muted}
         onToggleMute={handleToggleMute}
         onJumpToZone={handleJumpToZone}

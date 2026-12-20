@@ -108,8 +108,8 @@ export const WORLD_TORCHES: TorchPoint[] = [
 export const PROFILE = {
   handle: 'Andrew',
   fullName: 'Nguyen Manh Quyen',
-  title: 'Backend, Systems & Game Developer',
-  job: 'Backend & Game Architect',
+  title: 'Software Engineer',
+  job: 'Software Engineer',
   systemTitle: 'Colosseus Creator',
   guild: 'HUCE · Software Engineering (2023 - Now)',
   location: 'Hanoi, Vietnam',

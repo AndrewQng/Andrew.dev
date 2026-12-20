@@ -24,10 +24,10 @@
   --hp-red: #d93848;
   --hp-red-hi: #ff6b7a;
 
-  /* Tall side-scroller grass & stone floor (platform sits high & grounded) */
-  --hud-top-safe: 80px;
-  --ground-height: 212px;
-  --scene-band: 132px;
+  /* Tall side-scroller sunlit grass & earth floor */
+  --hud-top-safe: 82px;
+  --ground-height: 186px;
+  --scene-band: 128px;
 }
 
 *,
@@ -57,7 +57,7 @@ body,
 }
 
 /* ==========================================================================
-   HOLLOW KNIGHT-INSPIRED ATMOSPHERIC PARALLAX BACKGROUND
+   EARTH OVERWORLD PARALLAX SKY (Blue Sky, Clouds, Green Hills, Forest & Birds)
    ========================================================================== */
 
 .colosseus-viewport {
@@ -65,7 +65,7 @@ body,
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  background: linear-gradient(180deg, #070a12 0%, #0e1524 44%, #182338 78%, #1d2c42 100%);
+  background: linear-gradient(180deg, #3c8ed9 0%, #6cbaf2 42%, #a8defc 74%, #d7f2ff 100%);
 }
 
 .parallax-sky {
@@ -76,18 +76,17 @@ body,
   z-index: 1;
 }
 
-.hk-moon-glow {
+.earth-sun-glow {
   position: absolute;
-  top: 8%;
-  left: 50%;
-  width: 640px;
-  height: 360px;
-  transform: translateX(-50%);
+  top: 4%;
+  right: 16%;
+  width: 340px;
+  height: 340px;
   background: radial-gradient(
-    ellipse at center,
-    rgba(116, 168, 224, 0.22) 0%,
-    rgba(72, 118, 172, 0.08) 48%,
-    transparent 74%
+    circle,
+    rgba(255, 250, 210, 0.72) 0%,
+    rgba(255, 238, 168, 0.25) 36%,
+    transparent 70%
   );
 }
 
@@ -95,83 +94,95 @@ body,
   position: absolute;
   inset: 0;
   background-repeat: repeat-x;
-  background-position-y: bottom;
   will-change: background-position;
 }
 
-/* 240x120 art px scaled exact 4x = 960x480 */
-.layer-hk-spires {
-  background-image: var(--img-hk-spires);
-  background-size: 960px 480px;
-  opacity: 0.92;
+/* 240x80 clouds @ 4x = 960x320 drifting gently across upper sky */
+.layer-earth-clouds {
+  top: 24px;
+  height: 320px;
+  background-image: var(--img-earth-clouds);
+  background-size: 960px 320px;
+  background-position-y: top;
+  opacity: 0.94;
+  animation: clouds-drift 56s linear infinite;
 }
 
-.layer-hk-ruins {
-  background-image: var(--img-hk-ruins);
-  background-size: 960px 480px;
-  opacity: 0.96;
-}
-
-.hk-mist-band {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  pointer-events: none;
-}
-
-.mist-far {
-  bottom: 18%;
-  height: 150px;
-  background: linear-gradient(180deg, transparent, rgba(78, 128, 178, 0.14) 55%, transparent);
-  animation: mist-drift 18s ease-in-out infinite alternate;
-}
-
-.mist-near {
-  bottom: 0;
-  height: 110px;
-  background: linear-gradient(180deg, transparent, rgba(92, 168, 172, 0.16) 70%, rgba(12, 22, 32, 0.55));
-  animation: mist-drift 13s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes mist-drift {
+@keyframes clouds-drift {
   from {
-    transform: translateX(-24px);
+    transform: translateX(0);
   }
   to {
-    transform: translateX(24px);
+    transform: translateX(-240px);
   }
 }
 
-/* Floating Hollow Knight luminescent cavern spores */
-.hk-spores {
+/* Flying Animated Pixel Birds (32x12 = 2 frames of 16x12 @ 3x = 48x36) */
+.earth-birds-layer {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  z-index: 2;
 }
 
-.hk-spore {
+.sky-bird-flight {
   position: absolute;
-  background: rgba(188, 232, 255, 0.72);
-  box-shadow: 0 0 8px rgba(114, 214, 255, 0.65);
-  animation: spore-float 10s ease-in-out infinite;
+  left: -80px;
+  animation: bird-fly-across 28s linear infinite;
 }
 
-@keyframes spore-float {
-  0%,
-  100% {
-    opacity: 0.18;
-    transform: translate(0, 0);
+.sky-bird-sprite {
+  width: 48px;
+  height: 36px;
+  background-image: var(--img-earth-bird);
+  background-repeat: no-repeat;
+  background-size: 96px 36px;
+}
+
+.anim-bird-flap {
+  animation: bird-wing-flap 0.42s steps(2) infinite;
+}
+
+@keyframes bird-fly-across {
+  0% {
+    transform: translate3d(-80px, 0px, 0);
+  }
+  25% {
+    transform: translate3d(28vw, -14px, 0);
   }
   50% {
-    opacity: 0.85;
-    transform: translate(14px, -26px);
+    transform: translate3d(56vw, 8px, 0);
+  }
+  75% {
+    transform: translate3d(84vw, -10px, 0);
+  }
+  100% {
+    transform: translate3d(calc(100vw + 120px), 4px, 0);
   }
 }
 
-.sky-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 45%, transparent 48%, rgba(5, 8, 15, 0.62) 100%);
+@keyframes bird-wing-flap {
+  from {
+    background-position: 0px 0px;
+  }
+  to {
+    background-position: -96px 0px;
+  }
+}
+
+/* 240x120 distant hills & lush green forest @ exact 4x = 960x480 */
+.layer-earth-hills {
+  background-image: var(--img-earth-hills);
+  background-size: 960px 480px;
+  background-position-y: bottom;
+  z-index: 3;
+}
+
+.layer-earth-forest {
+  background-image: var(--img-earth-forest);
+  background-size: 960px 480px;
+  background-position-y: bottom;
+  z-index: 4;
 }
 
 /* ==========================================================================
@@ -215,7 +226,7 @@ body,
   left: 0;
   right: 0;
   bottom: 0;
-  background: #0d111b;
+  background: #29180d;
 }
 
 /* ==========================================================================
@@ -310,6 +321,94 @@ body,
   transform-origin: center bottom;
   pointer-events: none;
   z-index: 25;
+}
+
+/* Desktop-only square animated pixel keycap buttons pressing up & down beside Traveler while IDLE */
+.desktop-idle-keys {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.desktop-idle-keys.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.desktop-idle-keys.is-hidden {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.desktop-idle-keys.is-visible .idle-keycap {
+  pointer-events: auto;
+}
+
+.idle-keycap {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: var(--font-pixel);
+  font-size: 17px;
+  color: #f4f8fc;
+  background: #26344a;
+  border: 3px solid #0b111c;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+    0 5px 0 #0a0f18;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.keycap-left {
+  left: -30px;
+  bottom: 24px;
+  animation: keycap-press-bounce 1.25s ease-in-out infinite;
+}
+
+.keycap-right {
+  right: -30px;
+  bottom: 24px;
+  animation: keycap-press-bounce 1.25s ease-in-out 0.62s infinite;
+}
+
+.keycap-jump {
+  left: -30px;
+  bottom: 66px;
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+  background: #9c681c;
+  border-color: #2b1a04;
+  color: #fff6d4;
+  animation: keycap-press-bounce 1.25s ease-in-out 0.3s infinite;
+}
+
+@keyframes keycap-press-bounce {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0px);
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.35),
+      0 5px 0 #0a0f18;
+  }
+  72%,
+  84% {
+    transform: translateY(4px);
+    box-shadow:
+      inset 0 2px 0 rgba(0, 0, 0, 0.25),
+      0 1px 0 #0a0f18;
+  }
 }
 
 .traveler-air-wrap {
@@ -520,11 +619,21 @@ body,
   --zone-max-w: 680px;
 }
 
+/* Lower panel cleanly toward the vertical center of the viewport above the Traveler */
 .zone-panel-stage {
   position: relative;
+  flex: 1;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0 8px;
   z-index: 15;
   transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.zone-panel-stage > .colosseus-panel {
+  width: 100%;
 }
 
 /* Proximity auto-reveal: hidden until Traveler walks close! */
@@ -1760,43 +1869,61 @@ body,
   color: var(--gold-bright);
 }
 
-.hud-hp-wrap {
+/* Authentic 2-layer Colosseus Online HpBar.png (Row 0 = 202x27 frame, Row 1 = 176x12 fill) */
+.colosseus-hp-bar {
   position: relative;
-  width: 152px;
-  height: 18px;
-  background: #1a121b;
-  border: 2px solid #0c0e16;
-  overflow: hidden;
+  width: 202px;
+  height: 27px;
+  flex-shrink: 0;
 }
 
-.hud-hp-fill {
+.colosseus-hp-trough {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  background: linear-gradient(180deg, var(--hp-red-hi) 0%, var(--hp-red) 55%, #991f2e 100%);
+  left: 14px;
+  top: 9px;
+  width: 176px;
+  height: 12px;
+  background: #1b0f14;
+  z-index: 0;
 }
 
-.hud-hp-frame {
+.colosseus-hp-fill {
+  position: absolute;
+  left: 14px;
+  top: 9px;
+  height: 12px;
+  background-image: var(--img-hp-bar);
+  background-repeat: no-repeat;
+  background-size: 256px 128px;
+  background-position: -42px -94px; /* Row 1 crimson fill bbox */
+  z-index: 1;
+}
+
+.colosseus-hp-frame {
   position: absolute;
   inset: 0;
   background-image: var(--img-hp-bar);
-  background-size: 100% 200%;
-  background-position: 0 0;
-  opacity: 0.45;
+  background-repeat: no-repeat;
+  background-size: 256px 128px;
+  background-position: -28px -21px; /* Row 0 ornate steel & orange leaf frame bbox */
+  z-index: 2;
   pointer-events: none;
 }
 
-.hud-hp-label {
-  position: relative;
-  z-index: 2;
+.colosseus-hp-text {
+  position: absolute;
+  left: 14px;
+  top: 7px;
+  width: 176px;
+  height: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
   font-size: 12px;
-  color: #fff;
-  text-shadow: 1px 1px 0 #000;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #14080a, -1px -1px 0 #14080a;
+  z-index: 3;
+  pointer-events: none;
 }
 
 .hud-nav-card {
@@ -1843,103 +1970,9 @@ body,
   color: #ffb8c0;
 }
 
-/* BOTTOM CONTROLS DOCK embedded cleanly inside the tall cavern floor */
-.rpg-hud-bottom {
-  position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: 18px;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 50;
-}
-
-.hud-controls-dock {
-  pointer-events: auto;
-  display: grid;
-  grid-template-columns: auto auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 14px;
-  width: min(860px, 100%);
-  background: rgba(11, 16, 27, 0.94);
-  border: 3px solid #070b13;
-  box-shadow:
-    inset 0 0 0 2px #465b73,
-    0 8px 24px rgba(0, 0, 0, 0.7);
-}
-
-.move-btn,
-.jump-btn {
-  padding: 10px 14px;
-  font-size: 16px;
-  touch-action: none;
-}
-
-.move-btn {
-  min-width: 120px;
-  background: #21546c;
-  border-color: #09202b;
-  color: #f0fdff;
-}
-
-.jump-btn {
-  min-width: 124px;
-  background: #8f6019;
-  border-color: #2f1d04;
-  color: #fff8de;
-}
-
-.move-arrow {
-  color: var(--gold-bright);
-  font-size: 16px;
-}
-
-.move-kbd {
-  padding: 1px 6px;
-  font-family: var(--font-pixel);
-  font-size: 12px;
-  background: rgba(8, 12, 20, 0.78);
-  border: 1px solid #6b88a3;
-  color: var(--cyan-glow);
-}
-
-.hud-progress-center {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  padding: 0 6px;
-}
-
-.hud-world-track {
-  position: relative;
-  width: 100%;
-  height: 12px;
-  background: #0e1422;
-  border: 2px solid #4a5e78;
-}
-
-.hud-world-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--cyan-deep), var(--cyan-glow));
-}
-
-.hud-track-dot {
-  position: absolute;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  transform: translate(-50%, -50%);
-  background: #33445c;
-  border: 2px solid #090e18;
-  cursor: pointer;
-  padding: 0;
-}
-
-.hud-track-dot.is-active {
-  background: var(--gold-bright);
-  box-shadow: 0 0 8px var(--gold-bright);
+/* MOBILE-ONLY 3-DIRECTION ARROW PAD (Hidden completely on Desktop!) */
+.mobile-arrow-dock {
+  display: none;
 }
 
 /* ==========================================================================
@@ -1969,9 +2002,13 @@ body,
 
 @media (max-width: 768px) {
   :root {
-    --hud-top-safe: 112px;
-    --ground-height: 196px;
-    --scene-band: 112px;
+    --hud-top-safe: 118px;
+    --ground-height: 184px;
+    --scene-band: 108px;
+  }
+
+  .desktop-idle-keys {
+    display: none;
   }
 
   .rpg-hud-top {
@@ -2010,10 +2047,10 @@ body,
     font-size: 16px;
   }
 
-  .hud-hp-wrap {
-    width: 100%;
-    max-width: 150px;
-    height: 15px;
+  .colosseus-hp-bar {
+    transform: scale(0.84);
+    transform-origin: left center;
+    margin-bottom: -3px;
   }
 
   .hud-sfx-desktop {
@@ -2043,48 +2080,65 @@ body,
     gap: 4px;
   }
 
-  .rpg-hud-bottom {
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+  /* Mobile 3-Direction Inverted-T Arrow Pad (▲ above ◀ ▶) */
+  .mobile-arrow-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 50;
   }
 
-  .hud-controls-dock {
-    grid-template-columns: 1fr 1fr 1fr;
+  .mobile-arrow-pad {
+    pointer-events: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 54px);
+    grid-template-rows: 46px 46px;
     grid-template-areas:
-      'progress progress progress'
-      'left jump right';
-    gap: 7px;
-    padding: 7px 8px;
+      '. up .'
+      'left . right';
+    gap: 6px;
+    padding: 6px;
   }
 
-  .hud-progress-center {
-    grid-area: progress;
-    padding: 0;
+  .mobile-arrow-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-pixel);
+    font-size: 20px;
+    color: #f4f8fc;
+    background: rgba(24, 34, 52, 0.92);
+    border: 3px solid #0b101b;
+    box-shadow:
+      inset 0 3px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.36),
+      0 4px 0 #070b14;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
   }
 
-  .move-btn-left {
+  .mobile-arrow-key:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #070b14;
+  }
+
+  .arrow-up {
+    grid-area: up;
+    background: rgba(154, 102, 26, 0.94);
+    color: #fff6d4;
+  }
+
+  .arrow-left {
     grid-area: left;
   }
 
-  .jump-btn {
-    grid-area: jump;
-  }
-
-  .move-btn-right {
+  .arrow-right {
     grid-area: right;
-  }
-
-  .move-btn,
-  .jump-btn {
-    min-width: 0;
-    width: 100%;
-    padding: 9px 6px;
-    font-size: 14px;
-  }
-
-  .move-kbd {
-    display: none;
   }
 
   .colosseus-panel {
@@ -2095,10 +2149,6 @@ body,
 
   .contact-actions-grid {
     grid-template-columns: 1fr;
-  }
-
-  .skill-slots-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .traveler {
@@ -2117,12 +2167,12 @@ body,
 /* Short landscape screens (1280x720) */
 @media (max-height: 760px) and (min-width: 769px) {
   :root {
-    --hud-top-safe: 74px;
-    --ground-height: 192px;
-    --scene-band: 122px;
+    --hud-top-safe: 76px;
+    --ground-height: 162px;
+    --scene-band: 120px;
   }
 
   .colosseus-panel {
-    padding: 12px 16px;
+    padding: 11px 15px;
   }
 }

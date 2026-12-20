@@ -1,9 +1,8 @@
-import { PROFILE, TRAVELER_MAX_X, TRAVELER_MIN_X, ZONES, type ZoneDef, type ZoneId } from '../data/worldData';
+import { PROFILE, ZONES, type ZoneDef, type ZoneId } from '../data/worldData';
 import { sfx } from '../audio/sfx';
 
 interface RpgHudProps {
   activeZone: ZoneDef;
-  travelerX: number;
   muted: boolean;
   onToggleMute: () => void;
   onJumpToZone: (zoneId: ZoneId) => void;
@@ -14,7 +13,6 @@ interface RpgHudProps {
 
 export function RpgHud({
   activeZone,
-  travelerX,
   muted,
   onToggleMute,
   onJumpToZone,
@@ -22,14 +20,11 @@ export function RpgHud({
   onMoveStop,
   onJump,
 }: RpgHudProps) {
-  const progressPct = Math.max(
-    0,
-    Math.min(100, ((travelerX - TRAVELER_MIN_X) / (TRAVELER_MAX_X - TRAVELER_MIN_X)) * 100)
-  );
+  const hpFillWidthPx = Math.round((176 * PROFILE.hp) / 100);
 
   return (
     <>
-      {/* TOP HUD: Minimal, bold, crisp */}
+      {/* TOP HUD */}
       <header className="rpg-hud-top">
         <div className="hud-card hud-status-card">
           <div className="hud-portrait-slot">
@@ -42,10 +37,15 @@ export function RpgHud({
               <span className="hud-lv-inline">LV.{PROFILE.level}</span>
             </div>
 
-            <div className="hud-hp-wrap" title={`HP ${PROFILE.hp}/100`}>
-              <div className="hud-hp-fill" style={{ width: `${PROFILE.hp}%` }} />
-              <div className="hud-hp-frame pixel-art" aria-hidden="true" />
-              <span className="hud-hp-label">HP {PROFILE.hp}</span>
+            {/* Authentic 2-layer Colosseus Online HpBar.png (202x27 frame + 176x12 crimson fill) */}
+            <div className="colosseus-hp-bar" title={`HP ${PROFILE.hp}/100`}>
+              <div className="colosseus-hp-trough" />
+              <div
+                className="colosseus-hp-fill pixel-art"
+                style={{ width: `${hpFillWidthPx}px` }}
+              />
+              <div className="colosseus-hp-frame pixel-art" aria-hidden="true" />
+              <span className="colosseus-hp-text">HP {PROFILE.hp}/100</span>
             </div>
           </div>
 
@@ -94,12 +94,20 @@ export function RpgHud({
         </nav>
       </header>
 
-      {/* BOTTOM CONTROLS DOCK embedded inside the tall cavern floor */}
-      <footer className="rpg-hud-bottom">
-        <div className="hud-controls-dock">
+      {/* MOBILE-ONLY 3-DIRECTION ARROW PAD (Hidden completely on Desktop > 768px!) */}
+      <div className="mobile-arrow-dock" aria-label="Mobile movement controls">
+        <div className="mobile-arrow-pad">
           <button
             type="button"
-            className="pixel-btn move-btn move-btn-left"
+            className="mobile-arrow-key arrow-up"
+            aria-label="Jump"
+            onPointerDown={() => onJump()}
+          >
+            ▲
+          </button>
+          <button
+            type="button"
+            className="mobile-arrow-key arrow-left"
             aria-label="Move Left"
             onPointerDown={() => {
               sfx.play('click');
@@ -109,54 +117,11 @@ export function RpgHud({
             onPointerLeave={() => onMoveStop(-1)}
             onPointerCancel={() => onMoveStop(-1)}
           >
-            <span className="move-arrow">◀</span>
-            <span className="move-label">LEFT</span>
-            <kbd className="move-kbd">A</kbd>
+            ◀
           </button>
-
           <button
             type="button"
-            className="pixel-btn jump-btn"
-            aria-label="Jump"
-            onPointerDown={() => onJump()}
-          >
-            <span className="move-arrow">▲</span>
-            <span className="move-label">JUMP</span>
-            <kbd className="move-kbd">SPACE</kbd>
-          </button>
-
-          <div className="hud-progress-center">
-            <div
-              className="hud-world-track"
-              role="progressbar"
-              aria-valuenow={Math.round(progressPct)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="hud-world-fill" style={{ width: `${progressPct}%` }} />
-              {ZONES.map((z) => {
-                const pct = ((z.centerX - TRAVELER_MIN_X) / (TRAVELER_MAX_X - TRAVELER_MIN_X)) * 100;
-                return (
-                  <button
-                    key={z.id}
-                    type="button"
-                    className={`hud-track-dot ${activeZone.id === z.id ? 'is-active' : ''}`}
-                    style={{ left: `${pct}%` }}
-                    onClick={() => {
-                      sfx.play('click');
-                      onJumpToZone(z.id);
-                    }}
-                    title={z.label}
-                    aria-label={z.label}
-                  />
-                );
-              })}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            className="pixel-btn move-btn move-btn-right"
+            className="mobile-arrow-key arrow-right"
             aria-label="Move Right"
             onPointerDown={() => {
               sfx.play('click');
@@ -166,12 +131,10 @@ export function RpgHud({
             onPointerLeave={() => onMoveStop(1)}
             onPointerCancel={() => onMoveStop(1)}
           >
-            <kbd className="move-kbd">D</kbd>
-            <span className="move-label">RIGHT</span>
-            <span className="move-arrow">▶</span>
+            ▶
           </button>
         </div>
-      </footer>
+      </div>
     </>
   );
 }

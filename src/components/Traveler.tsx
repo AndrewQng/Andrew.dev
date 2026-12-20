@@ -5,16 +5,19 @@ interface TravelerProps {
   isWalking: boolean;
   isAirborne: boolean;
   zoneLabel: string;
+  onMoveStart: (dir: -1 | 1) => void;
+  onMoveStop: (dir: -1 | 1) => void;
+  onJump: () => void;
 }
 
 /**
  * Colosseus Online Traveler rendered at strict uniform 4x scale (1 art px = 4 CSS px).
- * Both Player.png (16 PPU) and DiamondSword.png (16 PPU) share exact 4x pixel ratio!
+ * Both Player.png (16 PPU) and DiamondSword.png (16 PPU) share exact 4x pixel ratio.
  *
- * Layering:
- *  - Ground shadow stays pinned to the floor and shrinks as jumpY rises.
- *  - Diamond Sword (4x = 128x128) is layered BEHIND hero body (z-index 1 < 2)
- *    so the greatsword blade rests cleanly over the shoulder.
+ * Desktop Idle Keycap Prompts:
+ *  When on desktop (>768px) AND idle (!isWalking && !isAirborne), crisp square animated
+ *  pixel keycaps ([A], [D], [↑]) press up & down beside the Traveler; they disappear
+ *  immediately while walking or jumping.
  */
 export function Traveler({
   x,
@@ -23,9 +26,13 @@ export function Traveler({
   isWalking,
   isAirborne,
   zoneLabel,
+  onMoveStart,
+  onMoveStop,
+  onJump,
 }: TravelerProps) {
   const shadowScale = Math.max(0.42, 1 - jumpY / 240);
   const shadowOpacity = Math.max(0.24, 0.65 - jumpY / 300);
+  const showIdleKeys = !isWalking && !isAirborne;
 
   return (
     <div
@@ -35,7 +42,55 @@ export function Traveler({
       style={{ left: `${x}px` }}
       aria-label={`Andrew at ${zoneLabel}`}
     >
-      {/* Ground shadow stays on the grass floor while jumping */}
+      {/* Desktop-only square animated keycap prompts — shown ONLY while idle */}
+      <div className={`desktop-idle-keys ${showIdleKeys ? 'is-visible' : 'is-hidden'}`}>
+        <button
+          type="button"
+          className="idle-keycap keycap-left"
+          aria-label="Press A to walk left"
+          title="Hold A / ← to walk left"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            onMoveStart(-1);
+          }}
+          onPointerUp={() => onMoveStop(-1)}
+          onPointerLeave={() => onMoveStop(-1)}
+          onPointerCancel={() => onMoveStop(-1)}
+        >
+          A
+        </button>
+
+        <button
+          type="button"
+          className="idle-keycap keycap-jump"
+          aria-label="Press W or Space to jump"
+          title="Press W / Space to jump"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            onJump();
+          }}
+        >
+          ▲
+        </button>
+
+        <button
+          type="button"
+          className="idle-keycap keycap-right"
+          aria-label="Press D to walk right"
+          title="Hold D / → to walk right"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            onMoveStart(1);
+          }}
+          onPointerUp={() => onMoveStop(1)}
+          onPointerLeave={() => onMoveStop(1)}
+          onPointerCancel={() => onMoveStop(1)}
+        >
+          D
+        </button>
+      </div>
+
+      {/* Ground shadow stays pinned on the grass floor while jumping */}
       <img
         src="./assets/colosseus/sprites/Shadow.png"
         alt=""
