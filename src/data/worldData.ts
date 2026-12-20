@@ -18,6 +18,12 @@ export interface TorchPoint {
   x: number;
 }
 
+export interface WorldTree {
+  id: number;
+  x: number;
+  variant: 1 | 2 | 3;
+}
+
 export interface SkillSlot {
   id: string;
   statCode: 'STR' | 'INT' | 'AGI' | 'VIT' | 'PER' | 'SEN';
@@ -103,6 +109,19 @@ export const WORLD_TORCHES: TorchPoint[] = [
   { id: 5, x: 3680 },
   { id: 6, x: 4240 },
   { id: 7, x: 5160 },
+];
+
+// Authentic Colosseus Online trees (16 PPU, rendered at uniform 4x scale outdoors)
+export const WORLD_TREES: WorldTree[] = [
+  { id: 1, x: 560, variant: 2 },
+  { id: 2, x: 1380, variant: 1 },
+  { id: 3, x: 1740, variant: 3 },
+  { id: 4, x: 2010, variant: 1 },
+  { id: 5, x: 2980, variant: 2 },
+  { id: 6, x: 3420, variant: 3 },
+  { id: 7, x: 4460, variant: 2 },
+  { id: 8, x: 4940, variant: 3 },
+  { id: 9, x: 5820, variant: 1 },
 ];
 
 export const PROFILE = {

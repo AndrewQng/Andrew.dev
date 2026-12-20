@@ -330,15 +330,14 @@ export function App() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* EARTH OVERWORLD PARALLAX SKY (Blue sky, sunlit clouds, green hills, forest & flying birds) */}
+      {/* KREA-2 PIXEL ART EARTH OVERWORLD PARALLAX SKY + FLYING BIRDS */}
       <div className="parallax-sky" aria-hidden="true">
-        <div className="earth-sun-glow" />
         <div
-          className="parallax-layer layer-earth-clouds pixel-art"
-          style={{ backgroundPositionX: `${-cameraX * 0.08}px` }}
+          className="parallax-layer layer-krea-earth pixel-art"
+          style={{ backgroundPositionX: `${-cameraX * 0.16}px` }}
         />
 
-        {/* Animated flapping pixel birds flying across the sky */}
+        {/* Animated flapping pixel birds flying across the Krea sky */}
         <div className="earth-birds-layer">
           {SKY_BIRDS.map((b) => (
             <div
@@ -357,15 +356,6 @@ export function App() {
             </div>
           ))}
         </div>
-
-        <div
-          className="parallax-layer layer-earth-hills pixel-art"
-          style={{ backgroundPositionX: `${-cameraX * 0.18}px` }}
-        />
-        <div
-          className="parallax-layer layer-earth-forest pixel-art"
-          style={{ backgroundPositionX: `${-cameraX * 0.36}px` }}
-        />
       </div>
 
       {/* HORIZONTAL WORLD STRIP */}

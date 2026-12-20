@@ -57,7 +57,7 @@ body,
 }
 
 /* ==========================================================================
-   EARTH OVERWORLD PARALLAX SKY (Blue Sky, Clouds, Green Hills, Forest & Birds)
+   KREA-2 PIXEL ART EARTH OVERWORLD PARALLAX SKY + FLYING BIRDS
    ========================================================================== */
 
 .colosseus-viewport {
@@ -65,7 +65,7 @@ body,
   width: 100vw;
   height: 100dvh;
   overflow: hidden;
-  background: linear-gradient(180deg, #3c8ed9 0%, #6cbaf2 42%, #a8defc 74%, #d7f2ff 100%);
+  background: #2f7ec7;
 }
 
 .parallax-sky {
@@ -76,20 +76,6 @@ body,
   z-index: 1;
 }
 
-.earth-sun-glow {
-  position: absolute;
-  top: 4%;
-  right: 16%;
-  width: 340px;
-  height: 340px;
-  background: radial-gradient(
-    circle,
-    rgba(255, 250, 210, 0.72) 0%,
-    rgba(255, 238, 168, 0.25) 36%,
-    transparent 70%
-  );
-}
-
 .parallax-layer {
   position: absolute;
   inset: 0;
@@ -97,24 +83,12 @@ body,
   will-change: background-position;
 }
 
-/* 240x80 clouds @ 4x = 960x320 drifting gently across upper sky */
-.layer-earth-clouds {
-  top: 24px;
-  height: 320px;
-  background-image: var(--img-earth-clouds);
-  background-size: 960px 320px;
-  background-position-y: top;
-  opacity: 0.94;
-  animation: clouds-drift 56s linear infinite;
-}
-
-@keyframes clouds-drift {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-240px);
-  }
+/* Seamless 1024x512 Krea-2 Pixel Art Earth sky + clouds + distant mountains + green hills */
+.layer-krea-earth {
+  background-image: var(--img-krea-earth);
+  background-size: auto 100%;
+  background-position-y: bottom;
+  z-index: 1;
 }
 
 /* Flying Animated Pixel Birds (32x12 = 2 frames of 16x12 @ 3x = 48x36) */
@@ -170,21 +144,6 @@ body,
   }
 }
 
-/* 240x120 distant hills & lush green forest @ exact 4x = 960x480 */
-.layer-earth-hills {
-  background-image: var(--img-earth-hills);
-  background-size: 960px 480px;
-  background-position-y: bottom;
-  z-index: 3;
-}
-
-.layer-earth-forest {
-  background-image: var(--img-earth-forest);
-  background-size: 960px 480px;
-  background-position-y: bottom;
-  z-index: 4;
-}
-
 /* ==========================================================================
    HORIZONTAL WORLD STRIP & TALL SIDE-SCROLLER PIXEL GRASS FLOOR (4x TILES)
    ========================================================================== */
@@ -227,6 +186,46 @@ body,
   right: 0;
   bottom: 0;
   background: #29180d;
+}
+
+/* ==========================================================================
+   OUTDOOR COLOSSEUS ONLINE TREES (16 PPU @ exact 4x scale, flush in grass)
+   Tree1: 64x64 (bottomPad=6px), Tree2: 70x80 (bottomPad=6px), Tree3: 66x68 (bottomPad=0)
+   ========================================================================== */
+
+.world-trees-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--ground-height) - 10px);
+  height: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.world-colosseus-tree {
+  position: absolute;
+  transform: translateX(-50%);
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+
+.tree-v1 {
+  width: 256px;
+  height: 256px;
+  bottom: -24px;
+}
+
+.tree-v2 {
+  width: 280px;
+  height: 320px;
+  bottom: -24px;
+}
+
+.tree-v3 {
+  width: 264px;
+  height: 272px;
+  bottom: 0px;
 }
 
 /* ==========================================================================
@@ -2153,6 +2152,10 @@ body,
 
   .traveler {
     transform: translateX(-50%) scale(0.84);
+  }
+
+  .world-colosseus-tree {
+    transform: translateX(-50%) scale(0.76);
   }
 
   .prop-anvil-btn,

@@ -4,6 +4,7 @@ import {
   QUEST_PROJECTS,
   SKILL_SLOTS,
   WORLD_TORCHES,
+  WORLD_TREES,
   ZONES,
   type SkillSlot,
   type ZoneId,
@@ -70,6 +71,22 @@ export function WorldZones({ travelerX, litTorches, onJumpToZone }: WorldZonesPr
 
   return (
     <div className="world-zones-layer">
+      {/* ============================================================
+          OUTDOOR COLOSSEUS ONLINE TREES (16 PPU @ exact 4x scale, behind Traveler)
+          ============================================================ */}
+      <div className="world-trees-layer" aria-hidden="true">
+        {WORLD_TREES.map((tree) => (
+          <img
+            key={tree.id}
+            src={`./assets/colosseus/env/Tree${tree.variant}.png`}
+            alt=""
+            className={`world-colosseus-tree tree-v${tree.variant} pixel-art`}
+            style={{ left: `${tree.x}px` }}
+            draggable={false}
+          />
+        ))}
+      </div>
+
       {/* ============================================================
           WORLD TORCHES: Start OFF (Frame 5) -> Ignite ON (Frames 0-4) when approached
           ============================================================ */}
